@@ -1,7 +1,7 @@
 
 # NexoStock
 
-> Esta primera etapa del repositorio contiene el backend y la infraestructura. El frontend se integrará por separado. El alcance completo se describe a continuación. Consulta `ORIGEN.md` y `CONTRIBUTING.md`.
+> Este repositorio contiene el backend, el frontend y la infraestructura de NexoStock. Consulta `ORIGEN.md` para la procedencia del código y `CONTRIBUTING.md` para el flujo de trabajo del equipo.
 
 ### Sistema de gestión de inventario y ventas
 
@@ -384,6 +384,20 @@ cd backend/apps/api-gateway && npm install && npm test && npm run test:e2e
 
 ---
 
+## Ejecutar el frontend
+
+Con el backend activo, abre otra terminal en la raíz del proyecto:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+El panel se abre en `http://localhost:5173` y usa el API Gateway. La configuración, las cuentas de demostración y los comandos de pruebas están en [frontend/README.md](frontend/README.md).
+
+---
+
 ## Estado del proyecto
 
 **En fase de planificación y desarrollo del MVP.**
@@ -393,6 +407,16 @@ cd backend/apps/api-gateway && npm install && npm test && npm run test:e2e
 ## Equipo de desarrollo
 
 Proyecto académico desarrollado como parte de un diplomado.
+
+| Cuenta de GitHub | Integración registrada en este repositorio |
+| --- | --- |
+| [bermudezkenny03](https://github.com/bermudezkenny03) | Backend e infraestructura; integración de las solicitudes. |
+| [valeria398](https://github.com/valeria398) | Base visual del frontend, componentes compartidos y autenticación. |
+| [Andresbd05](https://github.com/Andresbd05) | Catálogo, categorías, usuarios, roles y planes. |
+| [yudyfuertes](https://github.com/yudyfuertes) | Inventario, movimientos y ventas. |
+| [libio1997](https://github.com/libio1997) | Indicadores, reportes y administración de la plataforma. |
+
+Las importaciones reutilizan el código existente indicado en `ORIGEN.md` y conservan sus créditos previos.
 
 ---
 
