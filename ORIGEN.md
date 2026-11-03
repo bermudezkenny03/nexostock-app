@@ -1,6 +1,6 @@
 # Origen del proyecto
 
-Este repositorio comienza con la importación del backend y la infraestructura existentes de NexoStock, organizada por módulos. El frontend se conserva por separado para su integración posterior.
+Este repositorio comienza con la importación del backend y la infraestructura existentes de NexoStock, organizada por módulos. El frontend se integra posteriormente por etapas desde esa misma base existente.
 
 - Repositorio de origen: https://github.com/bermudezkenny03/nexostock
 - Rama de origen: `main`

@@ -1,7 +1,7 @@
 
 # NexoStock
 
-> Esta primera etapa del repositorio contiene el backend y la infraestructura. El frontend se integrará por separado. El alcance completo se describe a continuación. Consulta `ORIGEN.md` y `CONTRIBUTING.md`.
+> Esta etapa contiene el backend, la infraestructura y la base del frontend con autenticación y cuenta. Los demás módulos del frontend se integrarán por separado. El alcance completo se describe a continuación. Consulta `ORIGEN.md` y `CONTRIBUTING.md`.
 
 ### Sistema de gestión de inventario y ventas
 
