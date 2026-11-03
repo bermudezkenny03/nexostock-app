@@ -1,8 +1,11 @@
 import { authModule } from '@/modules/auth';
+import { businessesModule } from '@/modules/businesses';
+import { productsModule } from '@/modules/products';
+import { usersModule } from '@/modules/users';
 import type { Panel, NavSection } from '@/shared/types/navigation';
 import type { AppModule } from '@/shared/types/module';
 
-export const appModules: readonly AppModule[] = [authModule];
+export const appModules: readonly AppModule[] = [businessesModule, authModule, productsModule, usersModule];
 
 /** Sections with the same id contributed by several modules are merged. */
 export function navigationFor(panel: Panel, modules: readonly AppModule[] = appModules): NavSection[] {

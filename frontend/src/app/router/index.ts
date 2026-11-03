@@ -19,7 +19,6 @@ export function buildRoutes(): RouteRecordRaw[] {
         // Account is the initial landing page until the feature modules are imported.
         { path: '/app', name: 'dashboard', redirect: { name: 'account' } },
         { path: '/platform', name: 'platform-home', redirect: { name: 'account' } },
-        { path: '/app/plan', name: 'business-plan', redirect: { name: 'account' } },
         ...appModules.flatMap((module) => module.shellRoutes ?? []),
         {
           path: '/403',
