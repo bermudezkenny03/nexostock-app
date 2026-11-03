@@ -1,7 +1,7 @@
 
 # NexoStock
 
-> Esta etapa contiene el backend, la infraestructura y la base del frontend con autenticación y cuenta. Los demás módulos del frontend se integrarán por separado. El alcance completo se describe a continuación. Consulta `ORIGEN.md` y `CONTRIBUTING.md`.
+> Esta etapa contiene el backend, la infraestructura y la base del frontend con autenticación, cuenta, catálogo, usuarios, roles y planes. Los demás módulos del frontend se integrarán por separado. El alcance completo se describe a continuación. Consulta `ORIGEN.md` y `CONTRIBUTING.md`.
 
 ### Sistema de gestión de inventario y ventas
 
