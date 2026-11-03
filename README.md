@@ -354,9 +354,25 @@ El frontend entra solo por el API Gateway (`http://localhost:3000/api`). Auth fi
 
 Requisitos: Docker y Docker Compose.
 
-```bash
-docker compose up --build
+La primera vez, o después de cambiar el backend, construye los servicios uno por uno para moderar el uso de memoria.
+
+En PowerShell:
+
+```powershell
+.\scripts\Build-Docker.ps1
+docker compose up -d --no-build
 ```
+
+En Linux, macOS o Git Bash:
+
+```bash
+sh scripts/build-docker.sh
+docker compose up -d --no-build
+```
+
+En los siguientes arranques, si el backend no cambió, usa `docker compose up -d --no-build` para reutilizar las imágenes existentes. Para recompilar un único servicio, por ejemplo autenticación, ejecuta `docker compose build auth-service` y después `docker compose up -d --no-build auth-service`.
+
+La construcción utiliza caché de descargas npm y las imágenes finales conservan las dependencias necesarias para ejecutar cada servicio. Consulta [la guía de construcción y rendimiento](docs/DOCKER.md) para los casos de uso y el diagnóstico de tiempos.
 
 | Servicio | Puerto | Responsabilidad |
 | --- | --- | --- |

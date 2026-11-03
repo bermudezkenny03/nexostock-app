@@ -3,3 +3,7 @@
 **/coverage
 **/.env
 **/*.log
+**/*.tsbuildinfo
+**/*.spec.ts
+**/test
+**/.git

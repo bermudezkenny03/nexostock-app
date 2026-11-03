@@ -5,7 +5,7 @@ Panel web de NexoStock (SaaS multi-tenant de inventarios y ventas). Vue 3, TypeS
 ## Requisitos e instalación
 
 - Node 22+ y npm.
-- Backend levantado: `docker compose up -d` en la raíz del repositorio (gateway en `http://localhost:3000/api`).
+- Backend construido según la [guía Docker](../docs/DOCKER.md) y levantado con `docker compose up -d --no-build` en la raíz del repositorio (gateway en `http://localhost:3000/api`).
 
 ```bash
 cd frontend
