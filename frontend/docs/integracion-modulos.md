@@ -1,11 +1,16 @@
-# Integración del frontend por etapas
+# Integración del frontend
 
-La base de Valeria (PR #1) incorpora la configuración, los estilos Sakai con su licencia, componentes compartidos y autenticación. Andrés (PR #2) añade catálogo, usuarios, roles y planes. Esta contribución de Yudy incorpora las pantallas y acciones de inventario, movimientos y ventas desde el código existente indicado en `ORIGEN.md`.
+Los nueve módulos de la base existente de NexoStock indicada en `ORIGEN.md` están incorporados. Se conservan los avisos de licencia de Sakai.
 
-Se conserva la actualización de existencias y reportes mediante la invalidación de caché de las operaciones. Las pruebas de navegación comprueban los permisos de acceso a las nuevas pantallas y el destino del inicio de sesión para usuarios anónimos.
+| Solicitud | Cuenta | Integración |
+| --- | --- | --- |
+| PR #1 | valeria398 | Configuración, estilos, componentes compartidos y autenticación. |
+| PR #2 | Andresbd05 | Catálogo, usuarios, roles y planes. |
+| PR #3 | yudyfuertes | Inventario, movimientos y ventas. |
+| Esta solicitud | libio1997 | Indicadores, reportes y plataforma. |
 
-Quedan por incorporar el panel de indicadores, la pantalla de reportes y el panel de plataforma. Las rutas `dashboard` y `platform-home` llevan temporalmente a `account`. Cuando se importen sus módulos, deben registrarse en `src/app/modules.ts` y retirarse las redirecciones correspondientes de `src/app/router/index.ts`. El índice completo de reportes sustituirá su exportación reducida de esta etapa.
+El registro de módulos y las rutas ya usan las pantallas reales del panel del negocio y de plataforma. Se han retirado sus redirecciones temporales a la cuenta.
 
-Esta solicitud se compara con la rama de Andrés para mostrar solo los tres commits de Yudy. Después de integrar el PR #2 en `dev`, se cambiará la base de esta solicitud a `dev`. Los merges se realizarán al final con `bermudezkenny03`.
+Esta solicitud se compara con la rama de Yudy para mostrar solo los tres commits de Libio. Al integrar cada solicitud en `dev`, se cambia la base de la siguiente solicitud a `dev`. Los merges se realizan en orden con `bermudezkenny03`, conservando los commits mediante merges normales. Finalmente se integra `dev` en `main`.
 
-Comprobaciones desde `frontend/`: `npm test -- --maxWorkers=2`, `npm run build` y `npm run lint`. Las pruebas E2E de la copia completa se incorporarán junto con los paneles restantes.
+Comprobaciones desde `frontend/`: `npm test -- --maxWorkers=2`, `npm run build` y `npm run lint`. Las pruebas E2E requieren el backend real activo.

@@ -79,4 +79,4 @@ Brechas del backend y propuestas: [docs/backend-dependencies.md](docs/backend-de
 
 ## Verificación
 
-`lint`, `typecheck`, 57 tests unitarios, 4 tests E2E contra el backend real y `build` en verde (sin chunks > 500 kB).
+Esta integración se comprueba con `npm test -- --maxWorkers=2`, `npm run build` y `npm run lint`. Las cuatro pruebas E2E del código de origen se conservan para ejecutarlas con el backend activo; no se han ejecutado durante esta importación.
