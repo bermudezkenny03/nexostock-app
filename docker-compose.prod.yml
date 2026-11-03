@@ -1,0 +1,169 @@
+x-runtime-env: &runtime-env
+  NODE_ENV: production
+  JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET}
+  JWT_ISSUER: nexostock-auth
+  JWT_AUDIENCE: nexostock-api
+  INTERNAL_API_KEY: ${INTERNAL_API_KEY:?Define INTERNAL_API_KEY}
+
+x-db-runtime-env: &db-runtime-env
+  <<: *runtime-env
+  RUN_SEED: "false"
+  CHECKPOINT_DISABLE: "1"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nexostock
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD}
+      POSTGRES_DB: nexostock
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres/create-databases.sh:/docker-entrypoint-initdb.d/create-databases.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nexostock -d nexostock"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  auth-service:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.service
+      args:
+        SERVICE: apps/auth-service
+    command:
+      - sh
+      - -c
+      - ./node_modules/.bin/prisma migrate deploy && node dist/bootstrap.js && node dist/main.js
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      <<: *db-runtime-env
+      PORT: "3001"
+      DATABASE_URL: postgresql://nexostock:${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD}@postgres:5432/auth?schema=auth
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-15m}
+      CORS_ORIGINS: ${PUBLIC_ORIGIN:?Define PUBLIC_ORIGIN}
+      REGISTRATION_ENABLED: ${REGISTRATION_ENABLED:-true}
+      SUPER_ADMIN_EMAIL: ${SUPER_ADMIN_EMAIL:?Define SUPER_ADMIN_EMAIL}
+      SUPER_ADMIN_PASSWORD: ${SUPER_ADMIN_PASSWORD:?Define SUPER_ADMIN_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3001/api/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+
+  products-service:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.service
+      args:
+        SERVICE: apps/products-service
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      <<: *db-runtime-env
+      PORT: "3002"
+      DATABASE_URL: postgresql://nexostock:${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD}@postgres:5432/products?schema=products
+      AUTH_SERVICE_URL: http://auth-service:3001
+      INVENTORY_SERVICE_URL: http://inventory-service:3003
+
+  inventory-service:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.service
+      args:
+        SERVICE: apps/inventory-service
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      <<: *db-runtime-env
+      PORT: "3003"
+      DATABASE_URL: postgresql://nexostock:${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD}@postgres:5432/inventory?schema=inventory
+      PRODUCTS_SERVICE_URL: http://products-service:3002
+
+  sales-service:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.service
+      args:
+        SERVICE: apps/sales-service
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      <<: *db-runtime-env
+      PORT: "3004"
+      DATABASE_URL: postgresql://nexostock:${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD}@postgres:5432/sales?schema=sales
+      PRODUCTS_SERVICE_URL: http://products-service:3002
+      INVENTORY_SERVICE_URL: http://inventory-service:3003
+
+  reports-service:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.http
+      args:
+        SERVICE: apps/reports-service
+    restart: unless-stopped
+    environment:
+      <<: *runtime-env
+      PORT: "3005"
+      PRODUCTS_SERVICE_URL: http://products-service:3002
+      INVENTORY_SERVICE_URL: http://inventory-service:3003
+      SALES_SERVICE_URL: http://sales-service:3004
+
+  api-gateway:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.http
+      args:
+        SERVICE: apps/api-gateway
+    restart: unless-stopped
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      products-service:
+        condition: service_healthy
+      inventory-service:
+        condition: service_healthy
+      sales-service:
+        condition: service_healthy
+      reports-service:
+        condition: service_healthy
+    environment:
+      <<: *runtime-env
+      PORT: "3000"
+      CORS_ORIGINS: ${PUBLIC_ORIGIN:?Define PUBLIC_ORIGIN}
+      AUTH_SERVICE_URL: http://auth-service:3001
+      PRODUCTS_SERVICE_URL: http://products-service:3002
+      INVENTORY_SERVICE_URL: http://inventory-service:3003
+      SALES_SERVICE_URL: http://sales-service:3004
+      REPORTS_SERVICE_URL: http://reports-service:3005
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /api
+    restart: unless-stopped
+    expose:
+      - "8080"
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    networks:
+      - default
+
+volumes:
+  postgres-data:
