@@ -374,6 +374,8 @@ En los siguientes arranques, si el backend no cambió, usa `docker compose up -d
 
 La construcción utiliza caché de descargas npm y las imágenes finales conservan las dependencias necesarias para ejecutar cada servicio. Consulta [la guía de construcción y rendimiento](docs/DOCKER.md) para los casos de uso y el diagnóstico de tiempos.
 
+Para publicar frontend, API y PostgreSQL en la VPS, usa `docker-compose.prod.yml` y sigue la [guía de despliegue con Dokploy y dominio](docs/DESPLIEGUE.md). El frontend de producción sirve también `/api` desde el gateway y mantiene los servicios del backend en la red interna del proyecto.
+
 | Servicio | Puerto | Responsabilidad |
 | --- | --- | --- |
 | api-gateway | 3000 | Única puerta de entrada, CORS y verificación del JWT |
