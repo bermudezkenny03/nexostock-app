@@ -56,6 +56,20 @@ const DEMO_BUSINESSES: DemoBusiness[] = [
         lastName: 'Admin',
         role: RoleCode.OWNER,
       },
+      {
+        email: 'inventario@nexostock.local',
+        password: DEMO_PASSWORD,
+        firstName: 'Daniela',
+        lastName: 'Inventario',
+        role: RoleCode.INVENTORY_ADMIN,
+      },
+      {
+        email: 'ventas@nexostock.local',
+        password: DEMO_PASSWORD,
+        firstName: 'Camilo',
+        lastName: 'Ventas',
+        role: RoleCode.SALES_EMPLOYEE,
+      },
     ],
   },
   {

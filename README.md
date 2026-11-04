@@ -350,6 +350,8 @@ Al finalizar el proyecto, se espera contar con una plataforma web funcional que 
 
 ## Instalación y ejecución
 
+Para ensayar la presentación con datos ficticios y cuentas de dueño, inventario y vendedor en una base local separada, sigue la [guía de demostración académica](docs/DEMOSTRACION.md). Incluye inicio con un comando y un recorrido de los reportes CSV, la moneda COP y el horario de Bogotá.
+
 El frontend entra solo por el API Gateway (`http://localhost:3000/api`). Auth firma el JWT; productos, inventario, ventas y reportes lo verifican y filtran por el `businessId` del token. Ventas descuenta inventario en la misma operación, con clave de idempotencia, y no acepta un precio enviado por el cliente.
 
 Requisitos: Docker y Docker Compose.
@@ -418,7 +420,7 @@ El panel se abre en `http://localhost:5173` y usa el API Gateway. La configuraci
 
 ## Estado del proyecto
 
-**En fase de planificación y desarrollo del MVP.**
+**MVP funcional desplegado en [nexostock.pro](https://nexostock.pro).** Incluye autenticación, negocios y roles, productos, inventario, ventas y reportes. La demostración académica local usa datos ficticios y una base separada; consulta `docs/DEMOSTRACION.md`.
 
 ---
 

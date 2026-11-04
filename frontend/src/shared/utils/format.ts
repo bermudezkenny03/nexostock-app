@@ -1,16 +1,22 @@
-const LOCALE = 'es-MX';
+export const LOCALE = 'es-CO';
+export const TIME_ZONE = 'America/Bogota';
+export const CURRENCY = 'COP';
 
-const moneyFormatter = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const moneyFormatter = new Intl.NumberFormat(LOCALE, {
+  style: 'currency', currency: CURRENCY, currencyDisplay: 'code',
+  minimumFractionDigits: 2, maximumFractionDigits: 2,
+});
 const integerFormatter = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
-const dateTimeFormatter = new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium', timeStyle: 'short' });
+const dateTimeFormatter = new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium', timeStyle: 'short', timeZone: TIME_ZONE });
+const dateFormatter = new Intl.DateTimeFormat(LOCALE, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: TIME_ZONE });
 
-/** Backend sends money as decimal strings; the business currency is not part of the contract yet. */
+/** Amounts are COP; this formats amounts without converting stored prices. */
 export function formatMoney(value: string | number | null | undefined): string {
   if (value === null || value === undefined || value === '') {
     return '—';
   }
   const amount = typeof value === 'number' ? value : Number(value);
-  return Number.isFinite(amount) ? `$${moneyFormatter.format(amount)}` : String(value);
+  return Number.isFinite(amount) ? moneyFormatter.format(amount) : String(value);
 }
 
 /** Catalog price: 0 is free, null is unpublished, a decimal string is monthly. */
@@ -34,6 +40,11 @@ export function formatDateTime(value: string | Date | null | undefined): string 
   }
   const date = typeof value === 'string' ? new Date(value) : value;
   return Number.isNaN(date.getTime()) ? '—' : dateTimeFormatter.format(date);
+}
+
+export function formatDate(value: string | Date): string {
+  const date = typeof value === 'string' ? new Date(value) : value;
+  return Number.isNaN(date.getTime()) ? '—' : dateFormatter.format(date);
 }
 
 export function initials(...parts: (string | null | undefined)[]): string {

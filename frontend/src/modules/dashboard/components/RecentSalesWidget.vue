@@ -10,7 +10,7 @@ import DataTable from 'primevue/datatable';
 import { useRouter } from 'vue-router';
 import type { Sale } from '@/modules/sales';
 import AppStatusBadge from '@/shared/ui/AppStatusBadge.vue';
-import { formatMoney, initials, shortId } from '@/shared/utils/format';
+import { formatDateTime, formatMoney, initials, shortId } from '@/shared/utils/format';
 
 defineProps<{
   items: Sale[];
@@ -28,10 +28,6 @@ function title(sale: Sale): string {
   return extra > 0 ? `${first} +${extra}` : first;
 }
 
-function when(value: string): string {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
-}
 </script>
 
 <template>
@@ -52,7 +48,7 @@ function when(value: string): string {
       <Column header="Venta" style="width: 40%">
         <template #body="{ data }">
           <span class="text-surface-900 dark:text-surface-0 font-medium">{{ title(data) }}</span>
-          <div class="mt-1 text-muted-color">{{ when(data.createdAt) }}</div>
+          <div class="mt-1 text-muted-color">{{ formatDateTime(data.createdAt) }}</div>
         </template>
       </Column>
       <Column header="Total" style="width: 20%">
