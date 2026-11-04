@@ -136,7 +136,7 @@ const onSubmit = handleSubmit(async (values) => {
         </template>
       </AppFormField>
 
-      <AppFormField id="product-price" label="Precio (COP)" :error="errors.price" required>
+      <AppFormField id="product-price" label="Precio" :error="errors.price" required>
         <template #default="{ id, invalid }">
           <InputNumber
             v-model="price"
@@ -147,8 +147,8 @@ const onSubmit = handleSubmit(async (values) => {
             :max-fraction-digits="2"
             :min="0"
             :max="PRICE_MAX"
-            prefix="COP "
-            locale="es-CO"
+            prefix="$ "
+            locale="es-MX"
             :invalid="invalid"
             fluid
           />

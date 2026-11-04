@@ -8,7 +8,6 @@ import Chart from 'primevue/chart';
 import { computed, onMounted, ref, watch } from 'vue';
 import type { SalesSeries } from '@/modules/reports';
 import { useLayout } from '@/shared/composables/useLayout';
-import { LOCALE, TIME_ZONE } from '@/shared/utils/format';
 
 const props = defineProps<{
   series: SalesSeries | undefined;
@@ -27,11 +26,11 @@ function color(name: string, fallback: string): string {
 function setChartData() {
   const items = props.series?.items ?? [];
   return {
-    labels: items.map((point) => new Date(point.day).toLocaleDateString(LOCALE, { day: '2-digit', month: 'short', timeZone: TIME_ZONE })),
+    labels: items.map((point) => new Date(point.day).toLocaleDateString('es-MX', { day: '2-digit', month: 'short' })),
     datasets: [
       {
         type: 'bar',
-        label: 'Ventas (COP)',
+        label: 'Importe',
         backgroundColor: color('--p-primary-400', color('--p-primary-color', '#6366f1')),
         data: items.map((point) => Number(point.total)),
         maxBarThickness: 18,
