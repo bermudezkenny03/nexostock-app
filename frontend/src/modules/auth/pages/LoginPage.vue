@@ -57,44 +57,48 @@ const onSubmit = handleSubmit(async (values) => {
     <Message v-if="submitError" severity="error" class="mb-4" :closable="false" role="alert">
       {{ submitError }}
     </Message>
-    <p v-if="errors.email" id="login-email-error" class="text-red-500 mb-2" role="alert">{{ errors.email }}</p>
-    <p v-if="errors.password" id="login-password-error" class="text-red-500 mb-2" role="alert">{{ errors.password }}</p>
 
-    <label for="login-email" class="block text-surface-900 dark:text-surface-0 text-xl font-medium mb-2">Correo electrónico</label>
-    <InputText
-      id="login-email"
-      v-model="email"
-      v-bind="emailAttrs"
-      type="email"
-      placeholder="Correo electrónico"
-      autocomplete="username"
-      class="w-full md:w-[30rem] mb-8"
-      :invalid="Boolean(errors.email)"
-      :aria-describedby="errors.email ? 'login-email-error' : undefined"
-      :disabled="isSubmitting"
-      fluid
-      autofocus
-    />
+    <div class="mb-5">
+      <label for="login-email" class="mb-2 block text-base font-medium text-surface-900 dark:text-surface-0">Correo electrónico</label>
+      <InputText
+        id="login-email"
+        v-model="email"
+        v-bind="emailAttrs"
+        type="email"
+        placeholder="tunegocio@correo.com"
+        autocomplete="username"
+        class="w-full"
+        :invalid="Boolean(errors.email)"
+        :aria-describedby="errors.email ? 'login-email-error' : undefined"
+        :disabled="isSubmitting"
+        fluid
+        autofocus
+      />
+      <p v-if="errors.email" id="login-email-error" class="mb-0 mt-2 text-sm text-red-500" role="alert">{{ errors.email }}</p>
+    </div>
 
-    <label for="login-password" class="block text-surface-900 dark:text-surface-0 font-medium text-xl mb-2">Contraseña</label>
-    <Password
-      v-model="password"
-      v-bind="passwordAttrs"
-      input-id="login-password"
-      placeholder="Contraseña"
-      :feedback="false"
-      toggle-mask
-      autocomplete="current-password"
-      class="mb-4"
-      :invalid="Boolean(errors.password)"
-      :disabled="isSubmitting"
-      fluid
-    />
+    <div class="mb-6">
+      <label for="login-password" class="mb-2 block text-base font-medium text-surface-900 dark:text-surface-0">Contraseña</label>
+      <Password
+        v-model="password"
+        v-bind="passwordAttrs"
+        input-id="login-password"
+        placeholder="Tu contraseña"
+        :feedback="false"
+        toggle-mask
+        autocomplete="current-password"
+        :invalid="Boolean(errors.password)"
+        :aria-describedby="errors.password ? 'login-password-error' : undefined"
+        :disabled="isSubmitting"
+        fluid
+      />
+      <p v-if="errors.password" id="login-password-error" class="mb-0 mt-2 text-sm text-red-500" role="alert">{{ errors.password }}</p>
+    </div>
 
     <Button type="submit" label="Ingresar" class="w-full" :loading="isSubmitting" />
-    <p class="text-center mt-6 mb-0">
+    <p class="mb-0 mt-6 text-center text-sm">
       <span class="text-muted-color">¿Aún no tienes negocio?</span>
-      <router-link :to="{ name: 'register' }" class="text-primary font-medium ml-2">Ver los planes</router-link>
+      <router-link :to="{ name: 'register' }" class="ml-2 font-medium text-primary">Ver los planes</router-link>
     </p>
   </form>
 </template>

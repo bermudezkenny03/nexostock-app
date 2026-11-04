@@ -12,6 +12,7 @@ import { usePagination } from '@/shared/composables/usePagination';
 import { usePermissions } from '@/shared/composables/usePermissions';
 import { Permission } from '@/shared/constants/permissions';
 import AppDataTable from '@/shared/ui/AppDataTable.vue';
+import AppPageHeader from '@/shared/ui/AppPageHeader.vue';
 import AppDialog from '@/shared/ui/AppDialog.vue';
 import AppFormField from '@/shared/ui/AppFormField.vue';
 import AppPermissionGate from '@/shared/ui/AppPermissionGate.vue';
@@ -85,8 +86,8 @@ async function saveMin(): Promise<void> {
 
 <template>
   <div>
+    <AppPageHeader title="Inventario" subtitle="Existencias actuales y el mínimo de cada producto." />
     <div class="card">
-      <h4 class="m-0 mb-4">Inventario</h4>
       <Toolbar class="mb-6">
         <template #start>
           <AppPermissionGate :permissions="Permission.INVENTORY_MANAGE">
@@ -115,7 +116,7 @@ async function saveMin(): Promise<void> {
         <Column header="Producto" style="min-width: 14rem">
           <template #body="{ data }">{{ productLabel(data.productId) }}</template>
         </Column>
-        <Column header="Existencia" sortable style="min-width: 8rem">
+        <Column header="Existencia" style="min-width: 8rem">
           <template #body="{ data }">{{ formatInteger(data.quantity) }}</template>
         </Column>
         <Column header="Mínimo" style="min-width: 8rem">

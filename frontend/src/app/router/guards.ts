@@ -1,4 +1,5 @@
 import type { RouteLocationNormalized, RouteLocationRaw, Router } from 'vue-router';
+import { Permission } from '@/shared/constants/permissions';
 import type { Panel } from '@/shared/types/navigation';
 
 export interface GuardSession {
@@ -8,8 +9,20 @@ export interface GuardSession {
   restore(): Promise<void>;
 }
 
-export function homeRouteFor(panel: Panel): RouteLocationRaw {
-  return { name: panel === 'platform' ? 'platform-home' : 'dashboard' };
+export function homeRouteFor(session: Pick<GuardSession, 'panel' | 'can'>): RouteLocationRaw {
+  if (session.panel === 'platform') {
+    return { name: 'platform-home' };
+  }
+  if (session.can([Permission.DASHBOARD_VIEW])) {
+    return { name: 'dashboard' };
+  }
+  if (session.can([Permission.PRODUCTS_VIEW, Permission.SALES_VIEW])) {
+    return { name: 'products' };
+  }
+  if (session.can([Permission.INVENTORY_VIEW])) {
+    return { name: 'inventory' };
+  }
+  return { name: 'account' };
 }
 
 /**
@@ -20,7 +33,7 @@ export function resolveAccess(to: RouteLocationNormalized, session: GuardSession
   const { meta } = to;
 
   if (meta.public) {
-    return meta.guestOnly && session.isAuthenticated ? homeRouteFor(session.panel) : true;
+    return meta.guestOnly && session.isAuthenticated ? homeRouteFor(session) : true;
   }
 
   if (!session.isAuthenticated) {
@@ -28,7 +41,7 @@ export function resolveAccess(to: RouteLocationNormalized, session: GuardSession
   }
 
   if (meta.panel && meta.panel !== session.panel) {
-    return homeRouteFor(session.panel);
+    return homeRouteFor(session);
   }
 
   if (meta.permissions?.length && !session.can(meta.permissions)) {

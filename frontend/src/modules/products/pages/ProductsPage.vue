@@ -12,6 +12,7 @@ import { usePagination } from '@/shared/composables/usePagination';
 import { usePermissions } from '@/shared/composables/usePermissions';
 import { Permission } from '@/shared/constants/permissions';
 import AppDataTable from '@/shared/ui/AppDataTable.vue';
+import AppPageHeader from '@/shared/ui/AppPageHeader.vue';
 import AppPermissionGate from '@/shared/ui/AppPermissionGate.vue';
 import AppSearchFilter from '@/shared/ui/AppSearchFilter.vue';
 import AppStatusBadge from '@/shared/ui/AppStatusBadge.vue';
@@ -99,8 +100,8 @@ function clearFilters(): void {
 
 <template>
   <div>
+    <AppPageHeader title="Productos" subtitle="Catálogo, precios y disponibilidad para la venta." />
     <div class="card">
-      <h4 class="m-0 mb-4">Productos</h4>
       <Toolbar class="mb-6">
         <template #start>
           <AppPermissionGate :permissions="Permission.PRODUCTS_MANAGE">
@@ -144,10 +145,10 @@ function clearFilters(): void {
         @page="pagination.onPage"
         @retry="products.refetch()"
       >
-        <Column field="sku" header="SKU" sortable style="min-width: 12rem">
+        <Column field="sku" header="SKU" style="min-width: 8rem">
           <template #body="{ data }"><span class="font-mono text-sm">{{ data.sku }}</span></template>
         </Column>
-        <Column field="name" header="Nombre" sortable style="min-width: 16rem">
+        <Column field="name" header="Nombre" style="min-width: 12rem">
           <template #body="{ data }">
             <div class="font-medium">{{ data.name }}</div>
             <div v-if="data.description" class="text-muted-color max-w-md truncate text-sm">{{ data.description }}</div>
@@ -156,7 +157,7 @@ function clearFilters(): void {
         <Column header="Categoría" style="min-width: 10rem">
           <template #body="{ data }">{{ data.category?.name ?? '—' }}</template>
         </Column>
-        <Column header="Precio" sortable style="min-width: 8rem">
+        <Column header="Precio" style="min-width: 8rem">
           <template #body="{ data }">{{ formatMoney(data.price) }}</template>
         </Column>
         <Column header="Estado" style="min-width: 10rem">

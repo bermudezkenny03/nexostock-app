@@ -52,8 +52,8 @@ const DEMO_BUSINESSES: DemoBusiness[] = [
       {
         email: 'admin@nexostock.local',
         password: 'Admin123!',
-        firstName: 'System',
-        lastName: 'Admin',
+        firstName: 'Ana',
+        lastName: 'Gómez',
         role: RoleCode.OWNER,
       },
     ],
@@ -130,6 +130,10 @@ async function seedBusiness(demo: DemoBusiness): Promise<void> {
       select: { id: true },
     });
     if (existing) {
+      await prisma.userDetail.update({
+        where: { userId: existing.id },
+        data: { firstName: user.firstName, lastName: user.lastName },
+      });
       continue;
     }
 

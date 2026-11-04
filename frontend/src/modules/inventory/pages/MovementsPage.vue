@@ -10,6 +10,7 @@ import { usePagination } from '@/shared/composables/usePagination';
 import { usePermissions } from '@/shared/composables/usePermissions';
 import { Permission } from '@/shared/constants/permissions';
 import AppDataTable from '@/shared/ui/AppDataTable.vue';
+import AppPageHeader from '@/shared/ui/AppPageHeader.vue';
 import AppPermissionGate from '@/shared/ui/AppPermissionGate.vue';
 import AppStatusBadge from '@/shared/ui/AppStatusBadge.vue';
 import { formatDateTime, formatInteger } from '@/shared/utils/format';
@@ -56,8 +57,8 @@ const typeStatuses = {
 
 <template>
   <div>
+    <AppPageHeader title="Movimientos" subtitle="Entradas y salidas que cambian el inventario." />
     <div class="card">
-      <h4 class="m-0 mb-4">Movimientos</h4>
       <Toolbar class="mb-6">
         <template #start>
           <AppPermissionGate :permissions="Permission.INVENTORY_MANAGE">

@@ -16,4 +16,4 @@ foreach ($service in $Services) {
     }
 }
 
-Write-Host 'Imagenes listas. Para iniciar: docker compose up -d --no-build'
+Write-Host 'Imagenes locales listas. Para iniciar: docker compose up -d --no-build'

@@ -1,3 +1,5 @@
+/* Inside the base layer so Tailwind utilities on headings and paragraphs still apply. */
+@layer base {
 h1,
 h2,
 h3,
@@ -65,4 +67,5 @@ p {
     &:last-child {
         margin-bottom: 0;
     }
+}
 }

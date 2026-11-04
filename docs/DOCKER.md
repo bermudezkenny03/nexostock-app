@@ -1,4 +1,6 @@
-# Construcción y arranque de NexoStock
+# Construcción y arranque local
+
+Esta guía usa solo `docker-compose.yml`. La VPS se publica con `docker-compose.prod.yml`; los pasos están en [DESPLIEGUE.md](DESPLIEGUE.md).
 
 El backend tiene seis servicios Node y PostgreSQL. Cada servicio mantiene sus propias dependencias y su cliente Prisma cuando corresponde. La primera construcción instala y compila esas dependencias; un arranque posterior puede reutilizar las imágenes.
 

@@ -88,7 +88,7 @@ async function resolveRequest(id: string, businessName: string, approve: boolean
 </script>
 
 <template>
-  <div class="grid grid-cols-12 gap-8">
+  <div class="grid grid-cols-12 gap-4 sm:gap-8">
     <div class="col-span-12 lg:col-span-6 xl:col-span-3">
       <AppStatCard
         label="Negocios registrados"

@@ -286,6 +286,7 @@ nexostock/
 │       └── database/
 │
 ├── docker-compose.yml
+├── docker-compose.prod.yml
 ├── .env.example
 ├── .gitignore
 └── README.md
@@ -350,7 +351,19 @@ Al finalizar el proyecto, se espera contar con una plataforma web funcional que 
 
 ## Instalación y ejecución
 
-El frontend entra solo por el API Gateway (`http://localhost:3000/api`). Auth firma el JWT; productos, inventario, ventas y reportes lo verifican y filtran por el `businessId` del token. Ventas descuenta inventario en la misma operación, con clave de idempotencia, y no acepta un precio enviado por el cliente.
+Hay dos entornos y no se mezclan.
+
+| | Local | Producción |
+| --- | --- | --- |
+| Compose | `docker-compose.yml` | `docker-compose.prod.yml` |
+| Variables | valores de desarrollo; opcionales en `.env.example` | obligatorias, copia de `.env.production.example` |
+| Datos de prueba | sí (`RUN_SEED=true`) | no |
+| Panel | `frontend` con `npm run dev` en el puerto 5173 | servicio `frontend` del Compose, puerto interno 8080 |
+| Guía | [docs/DOCKER.md](docs/DOCKER.md) | [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) |
+
+El frontend entra solo por el API Gateway (`http://localhost:3000/api` en local, `/api` en el dominio). Auth firma el JWT; productos, inventario, ventas y reportes lo verifican y filtran por el `businessId` del token. Ventas descuenta inventario en la misma operación, con clave de idempotencia, y no acepta un precio enviado por el cliente.
+
+### Local
 
 Requisitos: Docker y Docker Compose.
 
@@ -370,13 +383,25 @@ sh scripts/build-docker.sh
 docker compose up -d --no-build
 ```
 
-En los siguientes arranques, si el backend no cambió, usa `docker compose up -d --no-build` para reutilizar las imágenes existentes. Para recompilar un único servicio, por ejemplo autenticación, ejecuta `docker compose build auth-service` y después `docker compose up -d --no-build auth-service`.
+En los siguientes arranques, si el backend no cambió, usa `docker compose up -d --no-build`. Para recompilar un único servicio, por ejemplo autenticación: `docker compose build auth-service` y después `docker compose up -d --no-build auth-service`.
 
-La construcción utiliza caché de descargas npm y las imágenes finales conservan las dependencias necesarias para ejecutar cada servicio. Consulta [la guía de construcción y rendimiento](docs/DOCKER.md) para los casos de uso y el diagnóstico de tiempos.
+Con el backend activo, en otra terminal:
 
-Para publicar frontend, API y PostgreSQL en la VPS, usa `docker-compose.prod.yml` y sigue la [guía de despliegue con Dokploy y dominio](docs/DESPLIEGUE.md). El frontend de producción sirve también `/api` desde el gateway y mantiene los servicios del backend en la red interna del proyecto.
+```bash
+cd frontend
+npm ci
+npm run dev
+```
 
-| Servicio | Puerto | Responsabilidad |
+El panel queda en `http://localhost:5173`. Cuentas y pruebas: [frontend/README.md](frontend/README.md).
+
+### Producción
+
+Dokploy usa `./docker-compose.prod.yml` y las variables de `.env.production.example`. El detalle del dominio, HTTPS y la comprobación está en [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
+
+En local cada servicio publica su puerto. En producción esos puertos no salen del servidor; solo el frontend atiende el dominio.
+
+| Servicio | Puerto local | Responsabilidad |
 | --- | --- | --- |
 | api-gateway | 3000 | Única puerta de entrada, CORS y verificación del JWT |
 | auth-service | 3001 | Identidad, negocios, roles y planes |
@@ -402,23 +427,9 @@ cd backend/apps/api-gateway && npm install && npm test && npm run test:e2e
 
 ---
 
-## Ejecutar el frontend
-
-Con el backend activo, abre otra terminal en la raíz del proyecto:
-
-```bash
-cd frontend
-npm ci
-npm run dev
-```
-
-El panel se abre en `http://localhost:5173` y usa el API Gateway. La configuración, las cuentas de demostración y los comandos de pruebas están en [frontend/README.md](frontend/README.md).
-
----
-
 ## Estado del proyecto
 
-**En fase de planificación y desarrollo del MVP.**
+**MVP funcional desplegado en [nexostock.pro](https://nexostock.pro).** Incluye autenticación, negocios y roles, productos, inventario, ventas y reportes.
 
 ---
 
