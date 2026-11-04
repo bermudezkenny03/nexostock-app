@@ -7,6 +7,7 @@ import { describeApiError } from '@/shared/api';
 import { useConfirmAction } from '@/shared/composables/useConfirmAction';
 import { useNotify } from '@/shared/composables/useNotify';
 import AppDataTable from '@/shared/ui/AppDataTable.vue';
+import AppPageHeader from '@/shared/ui/AppPageHeader.vue';
 import AppSearchFilter from '@/shared/ui/AppSearchFilter.vue';
 import AppStatusBadge from '@/shared/ui/AppStatusBadge.vue';
 import { displayName, formatDateTime } from '@/shared/utils/format';
@@ -73,8 +74,8 @@ async function toggleActive(user: UserListItem): Promise<void> {
 
 <template>
   <div>
+    <AppPageHeader title="Usuarios" subtitle="Personas que entran al negocio y su rol." />
     <div class="card">
-      <h4 class="m-0 mb-4">Usuarios</h4>
       <Toolbar class="mb-6">
         <template #start>
           <Button label="Nuevo usuario" icon="pi pi-plus" severity="secondary" class="mr-2" @click="openCreate" />

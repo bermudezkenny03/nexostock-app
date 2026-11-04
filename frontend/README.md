@@ -24,7 +24,7 @@ npm run dev                 # http://localhost:5173
 | `npm run build` | Typecheck + build de producción. |
 | `npm run api:types` | Regenera `src/shared/api/generated/auth.ts` desde el auth-service (`:3001`). |
 
-Usuarios de seed: `admin@nexostock.local` / `Admin123!` (OWNER, PRO), `ventas@donpepe.local` / `Demo123!` (SALES_EMPLOYEE, FREE), `superadmin@nexostock.local` / `SuperAdmin123!` (plataforma).
+Usuarios de seed para la exposición local (no existen en producción). NexoStock Demo es plan Pro: `admin@nexostock.local` / `Admin123!`, `inventario@nexostock.local` y `ventas@nexostock.local` / `Demo123!`. Plataforma: `superadmin@nexostock.local` / `SuperAdmin123!`. También hay Tienda Don Pepe (Gratis) y Papelería El Lápiz (Básico), con la misma contraseña `Demo123!`.
 
 ## Arquitectura
 

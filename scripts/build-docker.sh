@@ -16,4 +16,4 @@ for service in "$@"; do
   docker compose --project-directory "$repository_root" -f "$repository_root/docker-compose.yml" --progress plain build "$service"
 done
 
-printf 'Imagenes listas. Para iniciar: docker compose up -d --no-build\n'
+printf 'Imagenes locales listas. Para iniciar: docker compose up -d --no-build\n'

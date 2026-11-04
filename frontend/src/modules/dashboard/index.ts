@@ -1,4 +1,5 @@
 import { Icon } from '@/shared/constants/icons';
+import { Permission } from '@/shared/constants/permissions';
 import type { AppModule } from '@/shared/types/module';
 
 export { default as BestSellingWidget } from './components/BestSellingWidget.vue';
@@ -14,7 +15,7 @@ export const dashboardModule: AppModule = {
       path: '/app',
       name: 'dashboard',
       component: () => import('./pages/DashboardPage.vue'),
-      meta: { panel: 'business', title: 'Panel' },
+      meta: { panel: 'business', permissions: [Permission.DASHBOARD_VIEW], title: 'Panel' },
     },
   ],
   navigation: [
@@ -23,7 +24,7 @@ export const dashboardModule: AppModule = {
       label: 'General',
       panel: 'business',
       order: 0,
-      items: [{ label: 'Panel', icon: Icon.dashboard, to: { name: 'dashboard' } }],
+      items: [{ label: 'Panel', icon: Icon.dashboard, to: { name: 'dashboard' }, permissions: [Permission.DASHBOARD_VIEW] }],
     },
   ],
 };

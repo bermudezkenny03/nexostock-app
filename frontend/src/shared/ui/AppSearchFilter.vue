@@ -37,7 +37,7 @@ onBeforeUnmount(() => clearTimeout(timer));
 
 <template>
   <div class="flex flex-wrap items-center gap-3">
-    <IconField class="flex-1 min-w-64 max-w-md">
+    <IconField class="w-full min-w-0 max-w-md flex-1 sm:min-w-64">
       <InputIcon class="pi pi-search" />
       <InputText
         v-model="draft"

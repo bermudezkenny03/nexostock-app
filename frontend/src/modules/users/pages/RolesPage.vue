@@ -8,6 +8,7 @@ import { describeApiError } from '@/shared/api';
 import { useConfirmAction } from '@/shared/composables/useConfirmAction';
 import { useNotify } from '@/shared/composables/useNotify';
 import AppDataTable from '@/shared/ui/AppDataTable.vue';
+import AppPageHeader from '@/shared/ui/AppPageHeader.vue';
 import AppSearchFilter from '@/shared/ui/AppSearchFilter.vue';
 import { formatInteger } from '@/shared/utils/format';
 import RoleFormDialog from '../components/RoleFormDialog.vue';
@@ -82,8 +83,8 @@ async function onDelete(role: RoleListItem): Promise<void> {
 
 <template>
   <div>
+    <AppPageHeader title="Roles" subtitle="Qué puede hacer cada perfil dentro del negocio." />
     <div class="card">
-      <h4 class="m-0 mb-4">Roles</h4>
       <Toolbar class="mb-6">
         <template #start>
           <Button label="Nuevo rol" icon="pi pi-plus" severity="secondary" class="mr-2" @click="openCreate" />

@@ -4,6 +4,7 @@ import type { AppModule } from '@/shared/types/module';
 export { useSessionStore, type SessionStore } from './stores/session';
 export { createAuthBridge, type SessionEndHandlers } from './bridge';
 export { safeRedirect, strongPasswordSchema } from './schemas/auth.schemas';
+export { RECOMMENDED_PLAN_CODE, planPitch } from './constants/plans';
 export type { AuthUser, SessionEndReason, SessionStatus } from './types';
 
 export const authModule: AppModule = {

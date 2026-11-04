@@ -48,7 +48,7 @@ describe('RegisterPage', () => {
     expect(wrapper.text()).toContain('Básico');
     expect(wrapper.text()).toContain('Pro');
 
-    const free = wrapper.findAll('article').find((article) => article.text().includes('Gratis'));
+    const free = wrapper.findAll('.p-card').find((card) => card.text().includes('Gratis'));
     await free!.get('button').trigger('click');
     await wrapper.get('#register-business').setValue('Papelería La Esquina');
     await wrapper.get('#register-first').setValue('Ana');
@@ -70,7 +70,7 @@ describe('RegisterPage', () => {
     tokenStorage.clear();
   });
 
-  it('simulates payment for a paid plan and still registers without a plan or card', async () => {
+  it('keeps a paid choice pending when the catalog is offline and never sends a card', async () => {
     const bodySpy = vi.fn();
     server.use(
       mock.post(`${API}/auth/register`, async ({ request }) => {
@@ -79,11 +79,11 @@ describe('RegisterPage', () => {
       }),
     );
     const { wrapper, router } = await mountWithApp(RegisterPage, { routes, initialPath: '/register' });
-    const basic = wrapper.findAll('article').find((article) => article.text().includes('Básico'));
+    const basic = wrapper.findAll('.p-card').find((card) => card.text().includes('Básico'));
     await basic!.get('button').trigger('click');
 
-    expect(wrapper.text()).toContain('Tarjeta de prueba');
-    expect((wrapper.get('#sim-number').element as HTMLInputElement).value).toBe('4242 4242 4242 4242');
+    expect(wrapper.text()).toContain('El catálogo no está disponible');
+    expect(wrapper.text()).not.toContain('Tarjeta de prueba');
 
     await wrapper.get('#register-business').setValue('Papelería La Esquina');
     await wrapper.get('#register-first').setValue('Ana');
@@ -102,7 +102,7 @@ describe('RegisterPage', () => {
       password: 'SecurePass1',
     });
     expect(router.currentRoute.value.name).toBe('business-plan');
-    expect(router.currentRoute.value.query.simulado).toBe('BASIC');
+    expect(router.currentRoute.value.query.pendiente).toBe('BASIC');
     tokenStorage.clear();
   });
 
@@ -125,7 +125,7 @@ describe('RegisterPage', () => {
     await flushAll(50);
     expect(wrapper.text()).toContain('Básico vivo');
 
-    const basic = wrapper.findAll('article').find((article) => article.text().includes('Básico vivo'));
+    const basic = wrapper.findAll('.p-card').find((card) => card.text().includes('Básico vivo'));
     await basic!.get('button').trigger('click');
     await wrapper.get('#register-business').setValue('Papelería La Esquina');
     await wrapper.get('#register-first').setValue('Ana');
@@ -158,7 +158,7 @@ describe('RegisterPage', () => {
       ),
     );
     const { wrapper } = await mountWithApp(RegisterPage, { routes, initialPath: '/register' });
-    const freePlan = wrapper.findAll('article').find((article) => article.text().includes('Gratis'));
+    const freePlan = wrapper.findAll('.p-card').find((card) => card.text().includes('Gratis'));
     await freePlan!.get('button').trigger('click');
 
     await wrapper.get('#register-business').setValue('Papelería La Esquina');

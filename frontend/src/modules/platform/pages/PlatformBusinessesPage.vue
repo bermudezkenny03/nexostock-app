@@ -12,6 +12,7 @@ import { usePagination } from '@/shared/composables/usePagination';
 import AppDataTable from '@/shared/ui/AppDataTable.vue';
 import AppDialog from '@/shared/ui/AppDialog.vue';
 import AppFormField from '@/shared/ui/AppFormField.vue';
+import AppPageHeader from '@/shared/ui/AppPageHeader.vue';
 import AppSearchFilter from '@/shared/ui/AppSearchFilter.vue';
 import AppStatusBadge from '@/shared/ui/AppStatusBadge.vue';
 import { formatDateTime, formatInteger } from '@/shared/utils/format';
@@ -89,8 +90,8 @@ async function toggleActive(row: PlatformBusiness): Promise<void> {
 
 <template>
   <div>
+    <AppPageHeader title="Negocios" subtitle="Tiendas de la plataforma, su plan y su estado." />
     <div class="card">
-      <h4 class="m-0 mb-4">Negocios</h4>
       <Toolbar class="mb-6">
         <template #end>
           <AppSearchFilter v-model="search" placeholder="Buscar..." label="Buscar negocios" />
@@ -110,7 +111,7 @@ async function toggleActive(row: PlatformBusiness): Promise<void> {
         @page="pagination.onPage"
         @retry="businesses.refetch()"
       >
-        <Column field="name" header="Negocio" sortable style="min-width: 12rem" />
+        <Column field="name" header="Negocio" style="min-width: 12rem" />
         <Column header="Plan" style="min-width: 8rem">
           <template #body="{ data }"><Tag :value="data.plan.name" severity="secondary" /></template>
         </Column>

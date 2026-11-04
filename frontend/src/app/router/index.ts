@@ -1,5 +1,7 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
+import { useSessionStore } from '@/modules/auth';
 import { appModules } from '../modules';
+import { homeRouteFor } from './guards';
 
 const AppLayout = () => import('../layout/AppLayout.vue');
 const AuthLayout = () => import('../layout/AuthLayout.vue');
@@ -15,7 +17,7 @@ export function buildRoutes(): RouteRecordRaw[] {
       path: '/',
       component: AppLayout,
       children: [
-        { path: '', name: 'home', redirect: { name: 'dashboard' } },
+        { path: '', name: 'home', redirect: () => homeRouteFor(useSessionStore()) },
         ...appModules.flatMap((module) => module.shellRoutes ?? []),
         {
           path: '/403',
