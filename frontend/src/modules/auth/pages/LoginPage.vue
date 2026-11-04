@@ -15,6 +15,12 @@ import type { SessionEndReason } from '../types';
 const route = useRoute();
 const router = useRouter();
 const session = useSessionStore();
+const demoMode = import.meta.env.VITE_DEMO_MODE === 'true';
+const demoAccounts = [
+  { label: 'Dueño', email: 'admin@nexostock.local', password: 'Admin123!' },
+  { label: 'Inventario', email: 'inventario@nexostock.local', password: 'Demo123!' },
+  { label: 'Ventas', email: 'ventas@nexostock.local', password: 'Demo123!' },
+];
 
 const REASON_MESSAGES: Record<SessionEndReason, { severity: 'warn' | 'error' | 'info'; text: string }> = {
   expired: { severity: 'warn', text: 'Tu sesión expiró. Inicia sesión nuevamente.' },
@@ -51,6 +57,13 @@ const onSubmit = handleSubmit(async (values) => {
 
 <template>
   <form novalidate @submit="onSubmit">
+    <Message v-if="demoMode" severity="info" class="mb-5" :closable="false">
+      <strong>Demostración local</strong>
+      <p class="mt-2 mb-3">Elige un rol para completar sus datos y pulsa Ingresar. Todos pertenecen a NexoStock Demo.</p>
+      <div class="flex flex-wrap gap-2">
+        <Button v-for="account in demoAccounts" :key="account.email" :label="account.label" type="button" size="small" outlined :disabled="isSubmitting" @click="email = account.email; password = account.password" />
+      </div>
+    </Message>
     <Message v-if="reasonMessage && !submitError" :severity="reasonMessage.severity" class="mb-4" :closable="false">
       {{ reasonMessage.text }}
     </Message>

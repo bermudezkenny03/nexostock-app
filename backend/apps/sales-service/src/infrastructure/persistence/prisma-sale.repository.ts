@@ -177,7 +177,7 @@ export class PrismaSaleRepository implements SaleRepository {
 
   async series(businessId: string, range: DateWindow): Promise<SalesSeriesPoint[]> {
     const rows = await this.prisma.$queryRaw<{ day: Date; count: number; total: Prisma.Decimal }[]>`
-      SELECT date_trunc('day', created_at) AS day,
+      SELECT date_trunc('day', created_at AT TIME ZONE 'America/Bogota') AT TIME ZONE 'America/Bogota' AS day,
              COUNT(*)::int AS count,
              COALESCE(SUM(total), 0) AS total
       FROM "sales"."sales"
