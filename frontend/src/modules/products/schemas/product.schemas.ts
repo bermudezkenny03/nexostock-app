@@ -18,7 +18,7 @@ export const productFormSchema = z.object({
     .number({ invalid_type_error: 'Ingresa un número entero' })
     .int('Debe ser un número entero')
     .min(0, 'No puede ser negativo')
-    .max(MIN_QUANTITY_MAX, `Máximo ${MIN_QUANTITY_MAX.toLocaleString('es-MX')}`)
+    .max(MIN_QUANTITY_MAX, `Máximo ${MIN_QUANTITY_MAX.toLocaleString('es-CO')}`)
     .nullable(),
 });
 

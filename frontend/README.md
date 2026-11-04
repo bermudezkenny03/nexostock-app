@@ -71,6 +71,7 @@ Todo lo siguiente usa el gateway real; no hay mocks en la aplicación (MSW solo 
 - Inventario: `GET /inventory/stock`, `PATCH` mínimo, `GET /inventory/movements` y `POST /inventory/movements`.
 - Ventas: `GET /sales`, alta y cancelación.
 - Reportes: mismos endpoints del dashboard, con filtro de fechas.
+- Reportes descargables en CSV: resumen, ventas por día de Bogotá, primeros 10 productos más vendidos y stock bajo actual. Importes en COP y formato colombiano; el último día seleccionado se incluye completo.
 - Usuarios y roles: `GET/POST/PATCH /users`, `GET/POST/PATCH/DELETE /roles`, `GET /permissions`.
 - Plataforma: `GET /platform/businesses`, cambio de plan y estado, `GET /platform/plans` y `PATCH /platform/plans/:code` (nombre, descripción, límites y precio mensual).
 - Plan del negocio: `GET /business/me` en `/app/plan`. Quien administra el negocio puede pedir otro plan (`POST /business/me/plan-request`); la plataforma lo confirma en el resumen. El visitante ve el catálogo en `/register`.
