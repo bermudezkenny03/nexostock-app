@@ -16,7 +16,7 @@ Verificado contra el código de `backend/apps/*` (controladores, DTOs, gateway),
 | 8 | `GET /users` y `GET /roles` sin paginación. | Afectará a la Etapa E (listas completas en cliente). | Paginación `{items,total,page,pageSize}` como en productos. |
 | 9 | `GET /inventory/stock` no incluye el nombre del producto. | La Etapa E tendrá que unir stock y productos en cliente. | Incluir `productName`/`sku` en la respuesta. |
 | 10 | Permiso `reports.manage` definido sin endpoint que lo use. | No se usa en el frontend. | Documentar o retirar. |
-| 11 | La moneda no forma parte del contrato. | La entrega colombiana usa COP, `es-CO` y horario de Bogotá de forma global; no convierte importes existentes. | Añadir `currency` y zona horaria al negocio antes de soportar otros países. |
+| 11 | La moneda no forma parte del contrato. | `formatMoney` asume `es-MX` y `$`. | Añadir `currency` al negocio. |
 
 ## Avisos de dependencias del frontend
 

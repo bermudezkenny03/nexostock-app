@@ -3,7 +3,6 @@
   Sakai Vue © PrimeTek, MIT License — see src/assets/sakai/LICENSE.md.
 -->
 <script setup lang="ts">
-import Message from 'primevue/message';
 import { computed, watch } from 'vue';
 import { useLayout } from '@/shared/composables/useLayout';
 import AppFooter from './AppFooter.vue';
@@ -11,7 +10,6 @@ import AppSidebar from './AppSidebar.vue';
 import AppTopbar from './AppTopbar.vue';
 
 const { layoutConfig, layoutState, hideMobileMenu } = useLayout();
-const demoMode = import.meta.env.VITE_DEMO_MODE === 'true';
 
 const containerClass = computed(() => ({
   'layout-overlay': layoutConfig.menuMode === 'overlay',
@@ -36,7 +34,6 @@ watch(
     <AppSidebar />
     <div class="layout-main-container">
       <div id="main-content" class="layout-main" tabindex="-1">
-        <Message v-if="demoMode" severity="info" class="mb-5" :closable="false">Demostración local · Datos ficticios · Moneda COP · Horario de Bogotá</Message>
         <router-view />
       </div>
       <AppFooter />
