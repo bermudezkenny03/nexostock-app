@@ -12,6 +12,7 @@ import { usePagination } from '@/shared/composables/usePagination';
 import { usePermissions } from '@/shared/composables/usePermissions';
 import { Permission } from '@/shared/constants/permissions';
 import AppDataTable from '@/shared/ui/AppDataTable.vue';
+import AppPageHeader from '@/shared/ui/AppPageHeader.vue';
 import AppDialog from '@/shared/ui/AppDialog.vue';
 import AppPermissionGate from '@/shared/ui/AppPermissionGate.vue';
 import AppStatusBadge from '@/shared/ui/AppStatusBadge.vue';
@@ -67,6 +68,15 @@ const statusOptions: { label: string; value: SaleStatus }[] = [
   { label: 'Cancelada', value: 'CANCELLED' },
 ];
 
+function linesLabel(sale: Sale): string {
+  const [first] = sale.lines;
+  if (!first) {
+    return '—';
+  }
+  const label = `${first.productName} ×${formatInteger(first.quantity)}`;
+  return sale.lines.length === 1 ? label : `${label} y ${formatInteger(sale.lines.length - 1)} más`;
+}
+
 function openDetail(sale: Sale): void {
   void router.replace({ name: 'sales', query: { id: sale.id } });
 }
@@ -98,8 +108,8 @@ async function onCancel(sale: Sale): Promise<void> {
 
 <template>
   <div>
+    <AppPageHeader title="Ventas" subtitle="Historial, totales y estado de cada operación." />
     <div class="card">
-      <h4 class="m-0 mb-4">Ventas</h4>
       <Toolbar class="mb-6">
         <template #start>
           <AppPermissionGate :permissions="Permission.SALES_MANAGE">
@@ -140,10 +150,10 @@ async function onCancel(sale: Sale): Promise<void> {
         <Column header="Fecha" style="min-width: 10rem">
           <template #body="{ data }">{{ formatDateTime(data.createdAt) }}</template>
         </Column>
-        <Column header="Productos" style="min-width: 14rem">
-          <template #body="{ data }">{{ data.lines.map((line: Sale['lines'][number]) => `${line.productName} ×${line.quantity}`).join(', ') || '—' }}</template>
+        <Column header="Productos" style="min-width: 12rem">
+          <template #body="{ data }">{{ linesLabel(data) }}</template>
         </Column>
-        <Column header="Total" sortable style="min-width: 8rem">
+        <Column header="Total" style="min-width: 8rem">
           <template #body="{ data }">{{ formatMoney(data.total) }}</template>
         </Column>
         <Column header="Estado" style="min-width: 8rem">

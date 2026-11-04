@@ -34,7 +34,7 @@ function setChartData() {
         label: 'Ventas (COP)',
         backgroundColor: color('--p-primary-400', color('--p-primary-color', '#6366f1')),
         data: items.map((point) => Number(point.total)),
-        barThickness: 32,
+        maxBarThickness: 18,
         borderRadius: { topLeft: 8, topRight: 8 },
       },
     ],

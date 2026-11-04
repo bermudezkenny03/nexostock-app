@@ -23,10 +23,10 @@ const isRegister = computed(() => route.name === 'register');
       <router-view />
     </main>
   </div>
-  <div v-else class="bg-surface-50 dark:bg-surface-950 flex items-center justify-center min-h-screen min-w-[100vw] overflow-hidden">
-    <div class="flex flex-col items-center justify-center">
-      <div style="border-radius: 56px; padding: 0.3rem; background: linear-gradient(180deg, var(--primary-color) 10%, rgba(33, 150, 243, 0) 30%)">
-        <div class="w-full bg-surface-0 dark:bg-surface-900 py-20 px-8 sm:px-20" style="border-radius: 53px">
+  <div v-else class="flex min-h-screen w-full items-center justify-center overflow-x-hidden bg-surface-50 px-4 py-8 dark:bg-surface-950">
+    <div class="flex w-full max-w-lg flex-col items-center justify-center">
+      <div class="w-full" style="border-radius: 1.75rem; padding: 0.3rem; background: linear-gradient(180deg, var(--primary-color) 10%, rgba(33, 150, 243, 0) 30%)">
+        <div class="w-full bg-surface-0 px-5 py-10 dark:bg-surface-900 sm:px-10 sm:py-16" style="border-radius: 1.55rem">
           <div class="text-center mb-8">
             <AppLogo compact class="mb-8 mx-auto" />
             <div class="text-surface-900 dark:text-surface-0 text-3xl font-medium mb-4">Bienvenido a NexoStock</div>

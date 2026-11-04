@@ -42,7 +42,7 @@ function exportLowStock(): void {
 </script>
 
 <template>
-  <div class="grid grid-cols-12 gap-8">
+  <div class="grid grid-cols-12 gap-4 sm:gap-8">
     <div class="col-span-12">
       <div class="card mb-0">
         <div class="flex flex-wrap items-center justify-between gap-4">

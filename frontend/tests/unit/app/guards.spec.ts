@@ -41,7 +41,9 @@ describe('resolveAccess', () => {
   it('keeps business users out of the platform panel', () => {
     const target = route('/platform', { panel: 'platform', permissions: [Permission.PLATFORM_MANAGE] });
 
-    expect(resolveAccess(target, session())).toEqual({ name: 'dashboard' });
+    expect(resolveAccess(target, session())).toEqual({ name: 'account' });
+    expect(resolveAccess(target, session({ permissions: [Permission.SALES_VIEW] }))).toEqual({ name: 'products' });
+    expect(resolveAccess(target, session({ permissions: [Permission.DASHBOARD_VIEW] }))).toEqual({ name: 'dashboard' });
   });
 
   it('keeps platform users out of the business panel', () => {

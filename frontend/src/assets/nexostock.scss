@@ -34,6 +34,66 @@
     outline: none;
 }
 
+.p-toolbar {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.p-toolbar-start,
+.p-toolbar-end,
+.p-toolbar-center {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.layout-topbar-logo-container {
+    min-width: 0;
+}
+
+.layout-topbar-logo {
+    min-width: 0;
+}
+
+.layout-topbar-logo span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 9rem;
+}
+
+.p-dialog-footer {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+@media (min-width: 992px) {
+    .layout-topbar-logo span {
+        max-width: 14rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .layout-wrapper .layout-main-container {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    .layout-topbar {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    .card {
+        padding: 1.25rem;
+    }
+
+    .app-data-table .p-paginator-first,
+    .app-data-table .p-paginator-last,
+    .app-data-table .p-paginator-current {
+        display: none;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

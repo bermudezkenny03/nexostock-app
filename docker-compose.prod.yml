@@ -162,8 +162,6 @@ services:
     depends_on:
       api-gateway:
         condition: service_healthy
-    networks:
-      - default
 
 volumes:
   postgres-data:

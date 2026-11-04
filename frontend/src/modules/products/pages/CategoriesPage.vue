@@ -9,6 +9,7 @@ import { useNotify } from '@/shared/composables/useNotify';
 import { usePermissions } from '@/shared/composables/usePermissions';
 import { Permission } from '@/shared/constants/permissions';
 import AppDataTable from '@/shared/ui/AppDataTable.vue';
+import AppPageHeader from '@/shared/ui/AppPageHeader.vue';
 import AppPermissionGate from '@/shared/ui/AppPermissionGate.vue';
 import AppSearchFilter from '@/shared/ui/AppSearchFilter.vue';
 import AppStatusBadge from '@/shared/ui/AppStatusBadge.vue';
@@ -74,8 +75,8 @@ async function toggleActive(category: Category): Promise<void> {
 
 <template>
   <div>
+    <AppPageHeader title="Categorías" subtitle="Agrupa el catálogo para encontrarlo más rápido." />
     <div class="card">
-      <h4 class="m-0 mb-4">Categorías</h4>
       <Toolbar class="mb-6">
         <template #start>
           <AppPermissionGate :permissions="Permission.PRODUCTS_MANAGE">
