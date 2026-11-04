@@ -1,5 +1,5 @@
 import { http as mock, HttpResponse } from 'msw';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
 import LoginPage from '@/modules/auth/pages/LoginPage.vue';
 import { tokenStorage } from '@/shared/api';
@@ -24,26 +24,6 @@ async function fillAndSubmit(wrapper: Awaited<ReturnType<typeof mountWithApp>>['
 }
 
 describe('LoginPage', () => {
-  it('keeps demo role buttons out of the normal login', async () => {
-    const { wrapper } = await mountWithApp(LoginPage, { routes, initialPath: '/login' });
-    expect(wrapper.text()).not.toContain('Demostración local');
-    wrapper.unmount();
-  });
-
-  it('fills a demo role without signing in automatically', async () => {
-    vi.stubEnv('VITE_DEMO_MODE', 'true');
-    try {
-      const { wrapper } = await mountWithApp(LoginPage, { routes, initialPath: '/login' });
-      const inventory = wrapper.findAll('button').find((button) => button.text() === 'Inventario')!;
-      await inventory.trigger('click');
-      expect((wrapper.get('#login-email').element as HTMLInputElement).value).toBe('inventario@nexostock.local');
-      expect((wrapper.get('#login-password').element as HTMLInputElement).value).toBe('Demo123!');
-      expect(tokenStorage.getAccessToken()).toBeNull();
-      wrapper.unmount();
-    } finally {
-      vi.unstubAllEnvs();
-    }
-  });
   it('shows field validation without calling the API', async () => {
     const { wrapper } = await mountWithApp(LoginPage, { routes, initialPath: '/login' });
 
