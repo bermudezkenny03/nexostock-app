@@ -145,10 +145,8 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Publicar imágenes
-        env:
-          DUEÑO: ${{ github.repository_owner }}
         run: |
-          owner=$(echo "$DUEÑO" | tr '[:upper:]' '[:lower:]')
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
           publicar() {
             local nombre="$1"
             shift
