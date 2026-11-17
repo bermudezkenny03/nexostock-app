@@ -1,0 +1,154 @@
+# El cambio entra por dev. Ahí corre Instalar, Tests y Construir.
+# Al pasar de dev a main se publica: Subir solo corre en main o en una etiqueta.
+name: CI/CD
+
+on:
+  push:
+    branches: [dev, main, master]
+    tags: ["v*"]
+  pull_request:
+    branches: [dev, main, master]
+  workflow_dispatch:
+
+concurrency:
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  instalar:
+    name: Instalar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            backend/libs/common/package-lock.json
+            backend/libs/database/package-lock.json
+            backend/apps/api-gateway/package-lock.json
+            backend/apps/auth-service/package-lock.json
+            backend/apps/products-service/package-lock.json
+            backend/apps/inventory-service/package-lock.json
+            backend/apps/sales-service/package-lock.json
+            backend/apps/reports-service/package-lock.json
+      - name: Dependencias del frontend
+        working-directory: frontend
+        run: npm ci
+      - name: Dependencias del backend
+        run: |
+          for paquete in libs/common libs/database apps/api-gateway apps/auth-service apps/products-service apps/inventory-service apps/sales-service apps/reports-service; do
+            npm ci --prefix "backend/$paquete"
+          done
+
+  tests:
+    name: Tests
+    needs: instalar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            backend/libs/common/package-lock.json
+            backend/apps/api-gateway/package-lock.json
+            backend/apps/auth-service/package-lock.json
+            backend/apps/products-service/package-lock.json
+            backend/apps/inventory-service/package-lock.json
+            backend/apps/sales-service/package-lock.json
+            backend/apps/reports-service/package-lock.json
+      - name: Instalar frontend
+        working-directory: frontend
+        run: npm ci
+      - name: Pruebas del frontend
+        working-directory: frontend
+        run: npm test
+      - name: Instalar y probar backend
+        run: |
+          for paquete in libs/common apps/api-gateway apps/auth-service apps/products-service apps/inventory-service apps/sales-service apps/reports-service; do
+            npm ci --prefix "backend/$paquete"
+            npm test --prefix "backend/$paquete"
+          done
+
+  construir:
+    name: Construir
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            backend/libs/common/package-lock.json
+            backend/libs/database/package-lock.json
+            backend/apps/api-gateway/package-lock.json
+            backend/apps/auth-service/package-lock.json
+            backend/apps/products-service/package-lock.json
+            backend/apps/inventory-service/package-lock.json
+            backend/apps/sales-service/package-lock.json
+            backend/apps/reports-service/package-lock.json
+      - name: Instalar frontend
+        working-directory: frontend
+        run: npm ci
+      - name: Construir frontend
+        working-directory: frontend
+        run: npm run build
+      - name: Instalar backend
+        run: |
+          for paquete in libs/common libs/database apps/api-gateway apps/auth-service apps/products-service apps/inventory-service apps/sales-service apps/reports-service; do
+            npm ci --prefix "backend/$paquete"
+          done
+      - name: Construir backend
+        working-directory: backend
+        run: npm run build
+
+  subir:
+    name: Subir
+    needs: construir
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publicar imágenes
+        env:
+          DUEÑO: ${{ github.repository_owner }}
+        run: |
+          owner=$(echo "$DUEÑO" | tr '[:upper:]' '[:lower:]')
+          publicar() {
+            local nombre="$1"
+            shift
+            local etiquetas=(-t "ghcr.io/${owner}/nexostock-${nombre}:${GITHUB_SHA}")
+            if [ "$GITHUB_REF" = "refs/heads/main" ] || [ "$GITHUB_REF" = "refs/heads/master" ]; then
+              etiquetas+=(-t "ghcr.io/${owner}/nexostock-${nombre}:latest")
+            fi
+            if [ "${GITHUB_REF#refs/tags/}" != "$GITHUB_REF" ]; then
+              etiquetas+=(-t "ghcr.io/${owner}/nexostock-${nombre}:${GITHUB_REF#refs/tags/}")
+            fi
+            docker buildx build --push "${etiquetas[@]}" "$@"
+          }
+          publicar auth-service -f backend/Dockerfile.service --build-arg SERVICE=apps/auth-service backend
+          publicar products-service -f backend/Dockerfile.service --build-arg SERVICE=apps/products-service backend
+          publicar inventory-service -f backend/Dockerfile.service --build-arg SERVICE=apps/inventory-service backend
+          publicar sales-service -f backend/Dockerfile.service --build-arg SERVICE=apps/sales-service backend
+          publicar reports-service -f backend/Dockerfile.http --build-arg SERVICE=apps/reports-service backend
+          publicar api-gateway -f backend/Dockerfile.http --build-arg SERVICE=apps/api-gateway backend
+          publicar insights-service -f ml/Dockerfile ml
+          publicar frontend -f frontend/Dockerfile frontend
