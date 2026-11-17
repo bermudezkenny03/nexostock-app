@@ -187,6 +187,7 @@ services:
       INVENTORY_SERVICE_URL: http://inventory-service:3003
       SALES_SERVICE_URL: http://sales-service:3004
       REPORTS_SERVICE_URL: http://reports-service:3005
+      PROXY_TIMEOUT_MS: ${PROXY_TIMEOUT_MS:-30000}
     ports:
       - "3000:3000"
 

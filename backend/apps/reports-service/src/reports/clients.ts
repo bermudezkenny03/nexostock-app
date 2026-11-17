@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { internalRequest, rethrowUpstream, serviceUrl } from '@nexostock/common';
+import { ServicePath, internalRequest, rethrowUpstream, serviceUrl } from '@nexostock/common';
 
 export interface StockAlert {
   productId: string;
@@ -19,7 +19,7 @@ export interface ProductQuote {
 @Injectable()
 export class ReportsClients {
   async productSummary(accessToken: string): Promise<{ active: number; total: number }> {
-    return this.get(serviceUrl('PRODUCTS_SERVICE_URL', 'http://localhost:3002'), '/api/internal/products/summary', accessToken);
+    return this.get(serviceUrl('PRODUCTS_SERVICE_URL', 'http://localhost:3002'), ServicePath.internalProductsSummary, accessToken);
   }
 
   async quote(accessToken: string, productIds: string[]): Promise<ProductQuote[]> {
@@ -28,7 +28,7 @@ export class ReportsClients {
         serviceUrl('PRODUCTS_SERVICE_URL', 'http://localhost:3002'),
         {
           method: 'POST',
-          path: '/api/internal/products/quote',
+          path: ServicePath.internalProductsQuote,
           accessToken,
           body: { productIds, includeInactive: true },
         },
@@ -41,7 +41,7 @@ export class ReportsClients {
   async stockSummary(accessToken: string) {
     return this.get<{ skuCount: number; units: number; lowStock: number }>(
       serviceUrl('INVENTORY_SERVICE_URL', 'http://localhost:3003'),
-      '/api/internal/stock/summary',
+      ServicePath.internalStockSummary,
       accessToken,
     );
   }
@@ -49,7 +49,7 @@ export class ReportsClients {
   async stockAlerts(accessToken: string): Promise<StockAlert[]> {
     return this.get(
       serviceUrl('INVENTORY_SERVICE_URL', 'http://localhost:3003'),
-      '/api/internal/stock/alerts',
+      ServicePath.internalStockAlerts,
       accessToken,
     );
   }
@@ -57,7 +57,7 @@ export class ReportsClients {
   async salesSummary(accessToken: string, query: string) {
     return this.get<{ from: string; to: string; count: number; total: string }>(
       serviceUrl('SALES_SERVICE_URL', 'http://localhost:3004'),
-      `/api/internal/sales/summary${query}`,
+      `${ServicePath.internalSalesSummary}${query}`,
       accessToken,
     );
   }
@@ -65,7 +65,7 @@ export class ReportsClients {
   async salesSeries(accessToken: string, query: string) {
     return this.get(
       serviceUrl('SALES_SERVICE_URL', 'http://localhost:3004'),
-      `/api/internal/sales/series${query}`,
+      `${ServicePath.internalSalesSeries}${query}`,
       accessToken,
     );
   }
@@ -73,7 +73,7 @@ export class ReportsClients {
   async topProducts(accessToken: string, query: string) {
     return this.get(
       serviceUrl('SALES_SERVICE_URL', 'http://localhost:3004'),
-      `/api/internal/sales/top-products${query}`,
+      `${ServicePath.internalSalesTop}${query}`,
       accessToken,
     );
   }
