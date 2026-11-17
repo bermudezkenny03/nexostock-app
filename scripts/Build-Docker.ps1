@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('auth-service', 'products-service', 'inventory-service', 'sales-service', 'reports-service', 'api-gateway')]
-    [string[]]$Services = @('auth-service', 'products-service', 'inventory-service', 'sales-service', 'reports-service', 'api-gateway')
+    [ValidateSet('auth-service', 'products-service', 'inventory-service', 'sales-service', 'reports-service', 'api-gateway', 'insights-service')]
+    [string[]]$Services = @('auth-service', 'products-service', 'inventory-service', 'sales-service', 'reports-service', 'api-gateway', 'insights-service')
 )
 
 $ErrorActionPreference = 'Stop'

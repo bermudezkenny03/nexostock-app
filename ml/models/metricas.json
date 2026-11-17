@@ -1,0 +1,97 @@
+{
+  "estrategia": "unico",
+  "algoritmo": "random_forest",
+  "reparto": "60_aprendizaje_20_validacion_20_prueba",
+  "corte_validacion": "2025-09-13",
+  "corte_fecha": "2026-04-08",
+  "filas_aprendizaje": 42971,
+  "filas_validacion": 14289,
+  "filas_entrenamiento": 57260,
+  "filas_prueba": 14344,
+  "seleccion_en_validacion": {
+    "baseline_ayer": {
+      "global": {
+        "mae": 1.7124,
+        "rmse": 2.9143
+      },
+      "por_tipo": {
+        "física": {
+          "mae": 2.0356,
+          "rmse": 3.2826
+        },
+        "online": {
+          "mae": 0.6637,
+          "rmse": 1.043
+        }
+      }
+    },
+    "modelo_unico": {
+      "global": {
+        "mae": 1.0663,
+        "rmse": 1.7487
+      },
+      "por_tipo": {
+        "física": {
+          "mae": 1.2428,
+          "rmse": 1.9648
+        },
+        "online": {
+          "mae": 0.4937,
+          "rmse": 0.6742
+        }
+      }
+    },
+    "modelo_por_tipo": {
+      "física": {
+        "mae": 1.2356,
+        "rmse": 1.9617
+      },
+      "online": {
+        "mae": 0.4759,
+        "rmse": 0.6593
+      }
+    }
+  },
+  "baseline_ayer": {
+    "global": {
+      "mae": 1.7008,
+      "rmse": 2.9193
+    },
+    "por_tipo": {
+      "física": {
+        "mae": 2.0219,
+        "rmse": 3.2905
+      },
+      "online": {
+        "mae": 0.6584,
+        "rmse": 1.0196
+      }
+    }
+  },
+  "modelo_unico": {
+    "global": {
+      "mae": 1.0531,
+      "rmse": 1.7145
+    },
+    "por_tipo": {
+      "física": {
+        "mae": 1.2258,
+        "rmse": 1.9244
+      },
+      "online": {
+        "mae": 0.4924,
+        "rmse": 0.6783
+      }
+    }
+  },
+  "modelo_por_tipo": {
+    "física": {
+      "mae": 1.2196,
+      "rmse": 1.9213
+    },
+    "online": {
+      "mae": 0.4764,
+      "rmse": 0.6654
+    }
+  }
+}

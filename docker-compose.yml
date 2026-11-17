@@ -145,6 +145,8 @@ services:
       args:
         SERVICE: apps/reports-service
     restart: unless-stopped
+    depends_on:
+      - insights-service
     environment:
       PORT: "3005"
       NODE_ENV: ${NODE_ENV:-development}
@@ -155,6 +157,7 @@ services:
       PRODUCTS_SERVICE_URL: http://products-service:3002
       INVENTORY_SERVICE_URL: http://inventory-service:3003
       SALES_SERVICE_URL: http://sales-service:3004
+      INSIGHTS_SERVICE_URL: http://insights-service:3010
     ports:
       - "3005:3005"
 
@@ -186,6 +189,21 @@ services:
       REPORTS_SERVICE_URL: http://reports-service:3005
     ports:
       - "3000:3000"
+
+  insights-service:
+    build:
+      context: ./ml
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - ./ml/.env.example
+    environment:
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+    volumes:
+      - ./ml/data/operacion:/app/data/operacion
+    ports:
+      - "3010:3010"
 
 volumes:
   nexostock-postgres-data:
