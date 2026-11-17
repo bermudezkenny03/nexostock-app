@@ -5,7 +5,11 @@ export interface Connectable {
   $disconnect(): Promise<void>;
 }
 
-export function createPrismaService<T extends Connectable>(Client: new () => T): new () => T {
+type ClientConstructor<T extends Connectable> = new (...args: never[]) => T;
+
+export function createPrismaService<T extends Connectable>(
+  Client: ClientConstructor<T>,
+): ClientConstructor<T> {
   @Injectable()
   class PrismaService
     extends (Client as new () => Connectable)
@@ -20,5 +24,5 @@ export function createPrismaService<T extends Connectable>(Client: new () => T):
     }
   }
 
-  return PrismaService as unknown as new () => T;
+  return PrismaService as unknown as ClientConstructor<T>;
 }
