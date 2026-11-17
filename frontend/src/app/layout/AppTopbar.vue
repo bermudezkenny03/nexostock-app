@@ -9,6 +9,7 @@ import type { MenuItem } from 'primevue/menuitem';
 import Menu from 'primevue/menu';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import { AdvisorChat } from '@/modules/advisor';
 import { useSessionStore } from '@/modules/auth';
 import { useLayout } from '@/shared/composables/useLayout';
 import AppConfigurator from './AppConfigurator.vue';
@@ -56,6 +57,7 @@ function openUserMenu(event: Event): void {
     </div>
 
     <div class="layout-topbar-actions">
+      <AdvisorChat />
       <div class="layout-config-menu">
         <button
           type="button"

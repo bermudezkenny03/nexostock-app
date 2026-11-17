@@ -50,9 +50,11 @@ const overviewError = computed(() => (overview.error.value ? describeApiError(ov
 
 <template>
   <div class="grid grid-cols-12 gap-4 sm:gap-8">
-    <div class="col-span-12">
-      <div class="text-surface-900 dark:text-surface-0 text-2xl font-medium">{{ business.data.value?.name ?? 'Panel' }}</div>
-      <span class="text-muted-color">Inventario, ventas y alertas del negocio.</span>
+    <div class="col-span-12 flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <div class="text-surface-900 dark:text-surface-0 text-2xl font-medium">{{ business.data.value?.name ?? 'Panel' }}</div>
+        <span class="text-muted-color">Inventario, ventas y alertas del negocio.</span>
+      </div>
     </div>
     <template v-if="canViewReports">
       <Message v-if="overviewError" severity="error" class="col-span-12 mb-0" :closable="false">{{ overviewError }}</Message>

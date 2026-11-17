@@ -1,0 +1,799 @@
+{
+  "semilla": 42,
+  "desde": "2024-01-01",
+  "hasta": "2026-10-31",
+  "negocios": [
+    {
+      "id": "barrio-centro",
+      "tipo_negocio": "tienda de barrio",
+      "tipo_tienda": "física",
+      "cerrados": [
+        "domingo"
+      ],
+      "domingo_medio": false
+    },
+    {
+      "id": "barrio-esquina",
+      "tipo_negocio": "tienda de barrio",
+      "tipo_tienda": "física",
+      "cerrados": [],
+      "domingo_medio": true
+    },
+    {
+      "id": "ropa-local",
+      "tipo_negocio": "ropa",
+      "tipo_tienda": "física",
+      "cerrados": [
+        "domingo"
+      ],
+      "domingo_medio": false
+    },
+    {
+      "id": "ropa-web",
+      "tipo_negocio": "ropa",
+      "tipo_tienda": "online",
+      "cerrados": [],
+      "domingo_medio": false
+    },
+    {
+      "id": "celulares",
+      "tipo_negocio": "tecnología/celulares",
+      "tipo_tienda": "física",
+      "cerrados": [
+        "domingo"
+      ],
+      "domingo_medio": false
+    },
+    {
+      "id": "celulares-web",
+      "tipo_negocio": "tecnología/celulares",
+      "tipo_tienda": "online",
+      "cerrados": [
+        "domingo"
+      ],
+      "domingo_medio": false
+    },
+    {
+      "id": "restaurante-mesa",
+      "tipo_negocio": "restaurante",
+      "tipo_tienda": "física",
+      "cerrados": [
+        "lunes"
+      ],
+      "domingo_medio": false
+    },
+    {
+      "id": "papeleria-local",
+      "tipo_negocio": "papelería",
+      "tipo_tienda": "física",
+      "cerrados": [
+        "domingo"
+      ],
+      "domingo_medio": false
+    },
+    {
+      "id": "papeleria-web",
+      "tipo_negocio": "papelería",
+      "tipo_tienda": "online",
+      "cerrados": [
+        "domingo"
+      ],
+      "domingo_medio": false
+    },
+    {
+      "id": "drogueria-turno",
+      "tipo_negocio": "droguería",
+      "tipo_tienda": "física",
+      "cerrados": [],
+      "domingo_medio": true
+    },
+    {
+      "id": "nexo-demo",
+      "tipo_negocio": "tienda de barrio",
+      "tipo_tienda": "física",
+      "cerrados": [
+        "domingo"
+      ],
+      "domingo_medio": false,
+      "business_id": "00000000-0000-4000-8000-000000000001",
+      "productos_fijos": [
+        [
+          "00000000-0000-4000-8000-000000000101",
+          "Agua 600 ml",
+          "Bebidas"
+        ],
+        [
+          "00000000-0000-4000-8000-000000000102",
+          "Café molido 250 g",
+          "Bebidas"
+        ],
+        [
+          "00000000-0000-4000-8000-000000000103",
+          "Arroz 1 kg",
+          "Abarrotes"
+        ]
+      ]
+    },
+    {
+      "id": "don-pepe",
+      "tipo_negocio": "tienda de barrio",
+      "tipo_tienda": "física",
+      "cerrados": [
+        "domingo"
+      ],
+      "domingo_medio": false,
+      "business_id": "00000000-0000-4000-8000-000000000002",
+      "productos_fijos": [
+        [
+          "00000000-0000-4000-8000-000000000201",
+          "Aceite vegetal 1 L",
+          "Abarrotes"
+        ],
+        [
+          "00000000-0000-4000-8000-000000000202",
+          "Azúcar 1 kg",
+          "Abarrotes"
+        ],
+        [
+          "00000000-0000-4000-8000-000000000203",
+          "Frijol 1 kg",
+          "Abarrotes"
+        ]
+      ]
+    },
+    {
+      "id": "el-lapiz",
+      "tipo_negocio": "papelería",
+      "tipo_tienda": "física",
+      "cerrados": [
+        "domingo"
+      ],
+      "domingo_medio": false,
+      "business_id": "00000000-0000-4000-8000-000000000003",
+      "productos_fijos": [
+        [
+          "00000000-0000-4000-8000-000000000301",
+          "Lápiz HB",
+          "Papelería"
+        ],
+        [
+          "00000000-0000-4000-8000-000000000302",
+          "Cuaderno 100 hojas",
+          "Papelería"
+        ],
+        [
+          "00000000-0000-4000-8000-000000000303",
+          "Resma carta",
+          "Oficina"
+        ]
+      ]
+    }
+  ],
+  "productos": [
+    {
+      "producto_id": "barrio-centro-01",
+      "nombre": "Agua 600 ml",
+      "categoria_producto": "Bebidas",
+      "negocio_id": "barrio-centro",
+      "tipo_negocio": "tienda de barrio",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "barrio-centro-02",
+      "nombre": "Gaseosa 400 ml",
+      "categoria_producto": "Bebidas",
+      "negocio_id": "barrio-centro",
+      "tipo_negocio": "tienda de barrio",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "barrio-centro-03",
+      "nombre": "Arroz 1 kg",
+      "categoria_producto": "Abarrotes",
+      "negocio_id": "barrio-centro",
+      "tipo_negocio": "tienda de barrio",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "barrio-centro-04",
+      "nombre": "Aceite vegetal 1 L",
+      "categoria_producto": "Abarrotes",
+      "negocio_id": "barrio-centro",
+      "tipo_negocio": "tienda de barrio",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "barrio-centro-05",
+      "nombre": "Azúcar 1 kg",
+      "categoria_producto": "Abarrotes",
+      "negocio_id": "barrio-centro",
+      "tipo_negocio": "tienda de barrio",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "barrio-centro-06",
+      "nombre": "Frijol 1 kg",
+      "categoria_producto": "Abarrotes",
+      "negocio_id": "barrio-centro",
+      "tipo_negocio": "tienda de barrio",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "barrio-centro-07",
+      "nombre": "Leche 1 L",
+      "categoria_producto": "Lácteos",
+      "negocio_id": "barrio-centro",
+      "tipo_negocio": "tienda de barrio",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "barrio-centro-08",
+      "nombre": "Huevos x12",
+      "categoria_producto": "Lácteos",
+      "negocio_id": "barrio-centro",
+      "tipo_negocio": "tienda de barrio",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "barrio-centro-09",
+      "nombre": "Jabón de ropa",
+      "categoria_producto": "Aseo",
+      "negocio_id": "barrio-centro",
+      "tipo_negocio": "tienda de barrio",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "barrio-centro-10",
+      "nombre": "Detergente 500 g",
+      "categoria_producto": "Aseo",
+      "negocio_id": "barrio-centro",
+      "tipo_negocio": "tienda de barrio",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "barrio-esquina-01",
+      "nombre": "Agua 600 ml",
+      "categoria_producto": "Bebidas",
+      "negocio_id": "barrio-esquina",
+      "tipo_negocio": "tienda de barrio",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "barrio-esquina-02",
+      "nombre": "Gaseosa 400 ml",
+      "categoria_producto": "Bebidas",
+      "negocio_id": "barrio-esquina",
+      "tipo_negocio": "tienda de barrio",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "barrio-esquina-03",
+      "nombre": "Arroz 1 kg",
+      "categoria_producto": "Abarrotes",
+      "negocio_id": "barrio-esquina",
+      "tipo_negocio": "tienda de barrio",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "barrio-esquina-04",
+      "nombre": "Aceite vegetal 1 L",
+      "categoria_producto": "Abarrotes",
+      "negocio_id": "barrio-esquina",
+      "tipo_negocio": "tienda de barrio",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "barrio-esquina-05",
+      "nombre": "Azúcar 1 kg",
+      "categoria_producto": "Abarrotes",
+      "negocio_id": "barrio-esquina",
+      "tipo_negocio": "tienda de barrio",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "barrio-esquina-06",
+      "nombre": "Frijol 1 kg",
+      "categoria_producto": "Abarrotes",
+      "negocio_id": "barrio-esquina",
+      "tipo_negocio": "tienda de barrio",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "barrio-esquina-07",
+      "nombre": "Leche 1 L",
+      "categoria_producto": "Lácteos",
+      "negocio_id": "barrio-esquina",
+      "tipo_negocio": "tienda de barrio",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "barrio-esquina-08",
+      "nombre": "Huevos x12",
+      "categoria_producto": "Lácteos",
+      "negocio_id": "barrio-esquina",
+      "tipo_negocio": "tienda de barrio",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "barrio-esquina-09",
+      "nombre": "Jabón de ropa",
+      "categoria_producto": "Aseo",
+      "negocio_id": "barrio-esquina",
+      "tipo_negocio": "tienda de barrio",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "barrio-esquina-10",
+      "nombre": "Detergente 500 g",
+      "categoria_producto": "Aseo",
+      "negocio_id": "barrio-esquina",
+      "tipo_negocio": "tienda de barrio",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "ropa-local-01",
+      "nombre": "Camiseta básica",
+      "categoria_producto": "Camisetas",
+      "negocio_id": "ropa-local",
+      "tipo_negocio": "ropa",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "ropa-local-02",
+      "nombre": "Camiseta estampada",
+      "categoria_producto": "Camisetas",
+      "negocio_id": "ropa-local",
+      "tipo_negocio": "ropa",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "ropa-local-03",
+      "nombre": "Jean clásico",
+      "categoria_producto": "Pantalones",
+      "negocio_id": "ropa-local",
+      "tipo_negocio": "ropa",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "ropa-local-04",
+      "nombre": "Jogger",
+      "categoria_producto": "Pantalones",
+      "negocio_id": "ropa-local",
+      "tipo_negocio": "ropa",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "ropa-local-05",
+      "nombre": "Tenis casual",
+      "categoria_producto": "Zapatos",
+      "negocio_id": "ropa-local",
+      "tipo_negocio": "ropa",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "ropa-local-06",
+      "nombre": "Sandalia",
+      "categoria_producto": "Zapatos",
+      "negocio_id": "ropa-local",
+      "tipo_negocio": "ropa",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "ropa-web-01",
+      "nombre": "Camiseta básica",
+      "categoria_producto": "Camisetas",
+      "negocio_id": "ropa-web",
+      "tipo_negocio": "ropa",
+      "tipo_tienda": "online"
+    },
+    {
+      "producto_id": "ropa-web-02",
+      "nombre": "Camiseta estampada",
+      "categoria_producto": "Camisetas",
+      "negocio_id": "ropa-web",
+      "tipo_negocio": "ropa",
+      "tipo_tienda": "online"
+    },
+    {
+      "producto_id": "ropa-web-03",
+      "nombre": "Jean clásico",
+      "categoria_producto": "Pantalones",
+      "negocio_id": "ropa-web",
+      "tipo_negocio": "ropa",
+      "tipo_tienda": "online"
+    },
+    {
+      "producto_id": "ropa-web-04",
+      "nombre": "Jogger",
+      "categoria_producto": "Pantalones",
+      "negocio_id": "ropa-web",
+      "tipo_negocio": "ropa",
+      "tipo_tienda": "online"
+    },
+    {
+      "producto_id": "ropa-web-05",
+      "nombre": "Tenis casual",
+      "categoria_producto": "Zapatos",
+      "negocio_id": "ropa-web",
+      "tipo_negocio": "ropa",
+      "tipo_tienda": "online"
+    },
+    {
+      "producto_id": "ropa-web-06",
+      "nombre": "Sandalia",
+      "categoria_producto": "Zapatos",
+      "negocio_id": "ropa-web",
+      "tipo_negocio": "ropa",
+      "tipo_tienda": "online"
+    },
+    {
+      "producto_id": "celulares-01",
+      "nombre": "Gama de entrada",
+      "categoria_producto": "Celulares",
+      "negocio_id": "celulares",
+      "tipo_negocio": "tecnología/celulares",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "celulares-02",
+      "nombre": "Gama media",
+      "categoria_producto": "Celulares",
+      "negocio_id": "celulares",
+      "tipo_negocio": "tecnología/celulares",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "celulares-03",
+      "nombre": "Cargador",
+      "categoria_producto": "Accesorios",
+      "negocio_id": "celulares",
+      "tipo_negocio": "tecnología/celulares",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "celulares-04",
+      "nombre": "Protector de pantalla",
+      "categoria_producto": "Accesorios",
+      "negocio_id": "celulares",
+      "tipo_negocio": "tecnología/celulares",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "celulares-05",
+      "nombre": "Audífonos alámbricos",
+      "categoria_producto": "Audífonos",
+      "negocio_id": "celulares",
+      "tipo_negocio": "tecnología/celulares",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "celulares-06",
+      "nombre": "Audífonos inalámbricos",
+      "categoria_producto": "Audífonos",
+      "negocio_id": "celulares",
+      "tipo_negocio": "tecnología/celulares",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "celulares-web-01",
+      "nombre": "Gama de entrada",
+      "categoria_producto": "Celulares",
+      "negocio_id": "celulares-web",
+      "tipo_negocio": "tecnología/celulares",
+      "tipo_tienda": "online"
+    },
+    {
+      "producto_id": "celulares-web-02",
+      "nombre": "Gama media",
+      "categoria_producto": "Celulares",
+      "negocio_id": "celulares-web",
+      "tipo_negocio": "tecnología/celulares",
+      "tipo_tienda": "online"
+    },
+    {
+      "producto_id": "celulares-web-03",
+      "nombre": "Cargador",
+      "categoria_producto": "Accesorios",
+      "negocio_id": "celulares-web",
+      "tipo_negocio": "tecnología/celulares",
+      "tipo_tienda": "online"
+    },
+    {
+      "producto_id": "celulares-web-04",
+      "nombre": "Protector de pantalla",
+      "categoria_producto": "Accesorios",
+      "negocio_id": "celulares-web",
+      "tipo_negocio": "tecnología/celulares",
+      "tipo_tienda": "online"
+    },
+    {
+      "producto_id": "celulares-web-05",
+      "nombre": "Audífonos alámbricos",
+      "categoria_producto": "Audífonos",
+      "negocio_id": "celulares-web",
+      "tipo_negocio": "tecnología/celulares",
+      "tipo_tienda": "online"
+    },
+    {
+      "producto_id": "celulares-web-06",
+      "nombre": "Audífonos inalámbricos",
+      "categoria_producto": "Audífonos",
+      "negocio_id": "celulares-web",
+      "tipo_negocio": "tecnología/celulares",
+      "tipo_tienda": "online"
+    },
+    {
+      "producto_id": "restaurante-mesa-01",
+      "nombre": "Bandeja",
+      "categoria_producto": "Platos",
+      "negocio_id": "restaurante-mesa",
+      "tipo_negocio": "restaurante",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "restaurante-mesa-02",
+      "nombre": "Arepa rellena",
+      "categoria_producto": "Platos",
+      "negocio_id": "restaurante-mesa",
+      "tipo_negocio": "restaurante",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "restaurante-mesa-03",
+      "nombre": "Sopa del día",
+      "categoria_producto": "Platos",
+      "negocio_id": "restaurante-mesa",
+      "tipo_negocio": "restaurante",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "restaurante-mesa-04",
+      "nombre": "Jugo natural",
+      "categoria_producto": "Bebidas",
+      "negocio_id": "restaurante-mesa",
+      "tipo_negocio": "restaurante",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "restaurante-mesa-05",
+      "nombre": "Gaseosa",
+      "categoria_producto": "Bebidas",
+      "negocio_id": "restaurante-mesa",
+      "tipo_negocio": "restaurante",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "restaurante-mesa-06",
+      "nombre": "Postre de la casa",
+      "categoria_producto": "Postres",
+      "negocio_id": "restaurante-mesa",
+      "tipo_negocio": "restaurante",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "papeleria-local-01",
+      "nombre": "Lápiz HB",
+      "categoria_producto": "Papelería",
+      "negocio_id": "papeleria-local",
+      "tipo_negocio": "papelería",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "papeleria-local-02",
+      "nombre": "Cuaderno 100 hojas",
+      "categoria_producto": "Papelería",
+      "negocio_id": "papeleria-local",
+      "tipo_negocio": "papelería",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "papeleria-local-03",
+      "nombre": "Resma carta",
+      "categoria_producto": "Oficina",
+      "negocio_id": "papeleria-local",
+      "tipo_negocio": "papelería",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "papeleria-local-04",
+      "nombre": "Bolígrafo",
+      "categoria_producto": "Oficina",
+      "negocio_id": "papeleria-local",
+      "tipo_negocio": "papelería",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "papeleria-local-05",
+      "nombre": "Colores x12",
+      "categoria_producto": "Útiles",
+      "negocio_id": "papeleria-local",
+      "tipo_negocio": "papelería",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "papeleria-local-06",
+      "nombre": "Pegante",
+      "categoria_producto": "Útiles",
+      "negocio_id": "papeleria-local",
+      "tipo_negocio": "papelería",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "papeleria-web-01",
+      "nombre": "Lápiz HB",
+      "categoria_producto": "Papelería",
+      "negocio_id": "papeleria-web",
+      "tipo_negocio": "papelería",
+      "tipo_tienda": "online"
+    },
+    {
+      "producto_id": "papeleria-web-02",
+      "nombre": "Cuaderno 100 hojas",
+      "categoria_producto": "Papelería",
+      "negocio_id": "papeleria-web",
+      "tipo_negocio": "papelería",
+      "tipo_tienda": "online"
+    },
+    {
+      "producto_id": "papeleria-web-03",
+      "nombre": "Resma carta",
+      "categoria_producto": "Oficina",
+      "negocio_id": "papeleria-web",
+      "tipo_negocio": "papelería",
+      "tipo_tienda": "online"
+    },
+    {
+      "producto_id": "papeleria-web-04",
+      "nombre": "Bolígrafo",
+      "categoria_producto": "Oficina",
+      "negocio_id": "papeleria-web",
+      "tipo_negocio": "papelería",
+      "tipo_tienda": "online"
+    },
+    {
+      "producto_id": "papeleria-web-05",
+      "nombre": "Colores x12",
+      "categoria_producto": "Útiles",
+      "negocio_id": "papeleria-web",
+      "tipo_negocio": "papelería",
+      "tipo_tienda": "online"
+    },
+    {
+      "producto_id": "papeleria-web-06",
+      "nombre": "Pegante",
+      "categoria_producto": "Útiles",
+      "negocio_id": "papeleria-web",
+      "tipo_negocio": "papelería",
+      "tipo_tienda": "online"
+    },
+    {
+      "producto_id": "drogueria-turno-01",
+      "nombre": "Jabón antibacterial",
+      "categoria_producto": "Cuidado personal",
+      "negocio_id": "drogueria-turno",
+      "tipo_negocio": "droguería",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "drogueria-turno-02",
+      "nombre": "Crema dental",
+      "categoria_producto": "Cuidado personal",
+      "negocio_id": "drogueria-turno",
+      "tipo_negocio": "droguería",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "drogueria-turno-03",
+      "nombre": "Pañales etapa 2",
+      "categoria_producto": "Bebé",
+      "negocio_id": "drogueria-turno",
+      "tipo_negocio": "droguería",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "drogueria-turno-04",
+      "nombre": "Toallitas",
+      "categoria_producto": "Bebé",
+      "negocio_id": "drogueria-turno",
+      "tipo_negocio": "droguería",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "drogueria-turno-05",
+      "nombre": "Acetaminofén",
+      "categoria_producto": "Medicamentos de mostrador",
+      "negocio_id": "drogueria-turno",
+      "tipo_negocio": "droguería",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "drogueria-turno-06",
+      "nombre": "Suero oral",
+      "categoria_producto": "Medicamentos de mostrador",
+      "negocio_id": "drogueria-turno",
+      "tipo_negocio": "droguería",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "00000000-0000-4000-8000-000000000101",
+      "nombre": "Agua 600 ml",
+      "categoria_producto": "Bebidas",
+      "negocio_id": "nexo-demo",
+      "business_id": "00000000-0000-4000-8000-000000000001",
+      "tipo_negocio": "tienda de barrio",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "00000000-0000-4000-8000-000000000102",
+      "nombre": "Café molido 250 g",
+      "categoria_producto": "Bebidas",
+      "negocio_id": "nexo-demo",
+      "business_id": "00000000-0000-4000-8000-000000000001",
+      "tipo_negocio": "tienda de barrio",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "00000000-0000-4000-8000-000000000103",
+      "nombre": "Arroz 1 kg",
+      "categoria_producto": "Abarrotes",
+      "negocio_id": "nexo-demo",
+      "business_id": "00000000-0000-4000-8000-000000000001",
+      "tipo_negocio": "tienda de barrio",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "00000000-0000-4000-8000-000000000201",
+      "nombre": "Aceite vegetal 1 L",
+      "categoria_producto": "Abarrotes",
+      "negocio_id": "don-pepe",
+      "business_id": "00000000-0000-4000-8000-000000000002",
+      "tipo_negocio": "tienda de barrio",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "00000000-0000-4000-8000-000000000202",
+      "nombre": "Azúcar 1 kg",
+      "categoria_producto": "Abarrotes",
+      "negocio_id": "don-pepe",
+      "business_id": "00000000-0000-4000-8000-000000000002",
+      "tipo_negocio": "tienda de barrio",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "00000000-0000-4000-8000-000000000203",
+      "nombre": "Frijol 1 kg",
+      "categoria_producto": "Abarrotes",
+      "negocio_id": "don-pepe",
+      "business_id": "00000000-0000-4000-8000-000000000002",
+      "tipo_negocio": "tienda de barrio",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "00000000-0000-4000-8000-000000000301",
+      "nombre": "Lápiz HB",
+      "categoria_producto": "Papelería",
+      "negocio_id": "el-lapiz",
+      "business_id": "00000000-0000-4000-8000-000000000003",
+      "tipo_negocio": "papelería",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "00000000-0000-4000-8000-000000000302",
+      "nombre": "Cuaderno 100 hojas",
+      "categoria_producto": "Papelería",
+      "negocio_id": "el-lapiz",
+      "business_id": "00000000-0000-4000-8000-000000000003",
+      "tipo_negocio": "papelería",
+      "tipo_tienda": "física"
+    },
+    {
+      "producto_id": "00000000-0000-4000-8000-000000000303",
+      "nombre": "Resma carta",
+      "categoria_producto": "Oficina",
+      "negocio_id": "el-lapiz",
+      "business_id": "00000000-0000-4000-8000-000000000003",
+      "tipo_negocio": "papelería",
+      "tipo_tienda": "física"
+    }
+  ]
+}

@@ -47,6 +47,13 @@ export {
 } from './money';
 export { ServiceSecurityModule } from './security.module';
 export {
+  GATEWAY_ROUTES,
+  ServicePath,
+  resolveGatewayRoute,
+  type GatewayRoute,
+  type UpstreamName,
+} from './routes';
+export {
   CurrentUser,
   IS_PUBLIC_KEY,
   InternalKeyGuard,
