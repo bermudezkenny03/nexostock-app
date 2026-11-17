@@ -60,6 +60,7 @@ jobs:
           cache-dependency-path: |
             frontend/package-lock.json
             backend/libs/common/package-lock.json
+            backend/libs/database/package-lock.json
             backend/apps/api-gateway/package-lock.json
             backend/apps/auth-service/package-lock.json
             backend/apps/products-service/package-lock.json
@@ -74,6 +75,10 @@ jobs:
         run: npm test
       - name: Instalar y probar backend
         run: |
+          npm ci --prefix backend/libs/database
+          npm ci --prefix backend/libs/common
+          npm run build --prefix backend/libs/database
+          npm run build --prefix backend/libs/common
           for paquete in libs/common apps/api-gateway apps/auth-service apps/products-service apps/inventory-service apps/sales-service apps/reports-service; do
             npm ci --prefix "backend/$paquete"
             npm test --prefix "backend/$paquete"
@@ -107,7 +112,11 @@ jobs:
         run: npm run build
       - name: Instalar backend
         run: |
-          for paquete in libs/common libs/database apps/api-gateway apps/auth-service apps/products-service apps/inventory-service apps/sales-service apps/reports-service; do
+          npm ci --prefix backend/libs/database
+          npm ci --prefix backend/libs/common
+          npm run build --prefix backend/libs/database
+          npm run build --prefix backend/libs/common
+          for paquete in apps/api-gateway apps/auth-service apps/products-service apps/inventory-service apps/sales-service apps/reports-service; do
             npm ci --prefix "backend/$paquete"
           done
       - name: Construir backend
