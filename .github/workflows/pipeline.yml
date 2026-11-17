@@ -81,6 +81,11 @@ jobs:
           npm run build --prefix backend/libs/common
           for paquete in libs/common apps/api-gateway apps/auth-service apps/products-service apps/inventory-service apps/sales-service apps/reports-service; do
             npm ci --prefix "backend/$paquete"
+            case "$paquete" in
+              apps/auth-service|apps/products-service|apps/inventory-service|apps/sales-service)
+                (cd "backend/$paquete" && npx prisma generate)
+                ;;
+            esac
             npm test --prefix "backend/$paquete"
           done
 
@@ -118,6 +123,9 @@ jobs:
           npm run build --prefix backend/libs/common
           for paquete in apps/api-gateway apps/auth-service apps/products-service apps/inventory-service apps/sales-service apps/reports-service; do
             npm ci --prefix "backend/$paquete"
+          done
+          for paquete in apps/auth-service apps/products-service apps/inventory-service apps/sales-service; do
+            (cd "backend/$paquete" && npx prisma generate)
           done
       - name: Construir backend
         working-directory: backend
