@@ -121,6 +121,19 @@ services:
       PRODUCTS_SERVICE_URL: http://products-service:3002
       INVENTORY_SERVICE_URL: http://inventory-service:3003
       SALES_SERVICE_URL: http://sales-service:3004
+      INSIGHTS_SERVICE_URL: http://insights-service:3010
+    depends_on:
+      - insights-service
+
+  insights-service:
+    build:
+      context: ./ml
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
 
   api-gateway:
     build:
