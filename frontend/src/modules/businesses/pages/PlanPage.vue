@@ -5,9 +5,9 @@ import Message from 'primevue/message';
 import ProgressBar from 'primevue/progressbar';
 import Skeleton from 'primevue/skeleton';
 import Tag from 'primevue/tag';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import { planPitch, RECOMMENDED_PLAN_CODE } from '@/modules/auth';
+import { RECOMMENDED_PLAN_CODE } from '@/modules/auth';
 import { useProductList } from '@/modules/products';
 import { describeApiError } from '@/shared/api';
 import { useConfirmAction } from '@/shared/composables/useConfirmAction';
@@ -16,24 +16,6 @@ import { usePermissions } from '@/shared/composables/usePermissions';
 import { Permission } from '@/shared/constants/permissions';
 import { formatInteger, formatPlanPrice } from '@/shared/utils/format';
 import { useMyBusiness, useMyPlanRequest, usePublicPlans, useRequestPlanChange } from '../composables/useMyBusiness';
-
-const PERMISSION_LABELS: Record<string, string> = {
-  [Permission.DASHBOARD_VIEW]: 'Ver panel',
-  [Permission.DASHBOARD_MANAGE]: 'Administrar panel',
-  [Permission.PRODUCTS_VIEW]: 'Ver productos',
-  [Permission.PRODUCTS_MANAGE]: 'Administrar productos',
-  [Permission.INVENTORY_VIEW]: 'Ver inventario',
-  [Permission.INVENTORY_MANAGE]: 'Administrar inventario',
-  [Permission.SALES_VIEW]: 'Ver ventas',
-  [Permission.SALES_MANAGE]: 'Registrar ventas',
-  [Permission.REPORTS_VIEW]: 'Ver reportes',
-  [Permission.REPORTS_MANAGE]: 'Administrar reportes',
-  [Permission.USERS_MANAGE]: 'Administrar usuarios',
-  [Permission.ROLES_MANAGE]: 'Administrar roles',
-  [Permission.BUSINESS_MANAGE]: 'Administrar el negocio',
-  [Permission.MODULES_VIEW]: 'Ver módulos',
-  [Permission.PLATFORM_MANAGE]: 'Administrar la plataforma',
-};
 
 const route = useRoute();
 const notify = useNotify();
@@ -95,10 +77,6 @@ function percent(used: number | null, limit: number | null): number {
   return Math.min(100, Math.round((used / limit) * 100));
 }
 
-function permissionLabel(code: string): string {
-  return PERMISSION_LABELS[code] ?? code;
-}
-
 function optionPrice(price: string | null): string {
   if (price === null || price === '') {
     return 'Precio por confirmar';
@@ -110,23 +88,11 @@ function optionPrice(price: string | null): string {
 }
 
 const otherPlans = computed(() => (catalog.data.value ?? []).filter((item) => item.code !== plan.value?.code));
-const pickedCode = ref<string | null>(null);
-const pickedPlan = computed(
-  () =>
-    otherPlans.value.find((item) => item.code === pickedCode.value) ??
-    otherPlans.value.find((item) => item.code === RECOMMENDED_PLAN_CODE) ??
-    otherPlans.value[0] ??
-    null,
-);
-
-function pickPlan(code: string): void {
-  pickedCode.value = code;
-}
 
 async function askPlanChange(planCode: string, planName: string): Promise<void> {
   const accepted = await confirm({
-    title: 'Solicitar cambio de plan',
-    message: `Se pedirá pasar a ${planName}. No se cobra nada. El administrador de la plataforma confirma el cambio.`,
+    title: 'Solicitar plan',
+    message: `¿Pedir ${planName}? La plataforma confirma el cambio.`,
     acceptLabel: 'Solicitar',
   });
   if (!accepted) {
@@ -144,7 +110,7 @@ async function askPlanChange(planCode: string, planName: string): Promise<void> 
 <template>
   <div>
     <Message v-if="pendingPlan" severity="info" :closable="false" class="mb-4">
-      Elegiste {{ pendingPlan }}. El negocio quedó en el plan que ves aquí. Puedes solicitar el cambio abajo; la plataforma lo confirma.
+      Pediste {{ pendingPlan }}. El plan activo es el de arriba.
     </Message>
     <Message v-else-if="assignedPlan && plan && plan.code === assignedPlan" severity="success" :closable="false" class="mb-4">
       El plan {{ plan.name }} quedó asignado a tu negocio.
@@ -169,7 +135,7 @@ async function askPlanChange(planCode: string, planName: string): Promise<void> 
                 <p v-if="plan.description" class="text-muted-color mt-3 mb-0">{{ plan.description }}</p>
               </template>
             </div>
-            <Tag v-if="plan" :value="plan.code" icon="pi pi-star" />
+            <Tag v-if="plan" value="Plan actual" icon="pi pi-star" />
           </div>
         </div>
       </div>
@@ -203,65 +169,34 @@ async function askPlanChange(planCode: string, planName: string): Promise<void> 
         </div>
       </div>
 
-      <div v-if="plan" class="col-span-12">
+      <div v-if="canManageBusiness && plan" class="col-span-12">
         <div class="card mb-0">
-          <div class="font-semibold text-xl mb-4">Incluye</div>
-          <div v-if="plan.permissions.length === 0" class="text-muted-color">Este plan no declara permisos.</div>
-          <div v-else class="flex flex-wrap gap-2">
-            <Tag v-for="code in plan.permissions" :key="code" :value="permissionLabel(code)" severity="secondary" />
-          </div>
-          <p v-if="!canManageBusiness" class="text-muted-color mt-4 mb-0">El cambio de plan lo pide quien administra el negocio.</p>
-          <div v-else class="mt-4">
-            <Message v-if="planRequest.data.value" severity="info" :closable="false">
-              Hay una solicitud para pasar a {{ planRequest.data.value.requestedPlanName }}. El administrador de la plataforma la revisa.
-            </Message>
-            <template v-else-if="otherPlans.length > 0">
-              <p class="text-muted-color mt-0 mb-4">Compara y pide otro plan. No se cobra; la plataforma confirma el cambio.</p>
-              <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                <Card
-                  v-for="option in otherPlans"
-                  :key="option.code"
-                  class="cursor-pointer transition-shadow"
-                  :class="pickedPlan?.code === option.code ? 'ring-2 ring-primary' : ''"
-                  role="radio"
-                  :aria-checked="pickedPlan?.code === option.code"
-                  tabindex="0"
-                  @click="pickPlan(option.code)"
-                  @keydown.enter.prevent="pickPlan(option.code)"
-                >
-                  <template #title>
-                    <span class="flex flex-wrap items-center justify-between gap-2">
-                      <span class="inline-flex items-center gap-2">
-                        <i :class="pickedPlan?.code === option.code ? 'pi pi-check-circle text-primary' : 'pi pi-circle text-muted-color'" aria-hidden="true" />
-                        {{ option.name }}
-                      </span>
-                      <Tag v-if="option.code === RECOMMENDED_PLAN_CODE" value="Recomendado" />
-                    </span>
-                  </template>
-                  <template #subtitle>{{ optionPrice(option.monthlyPrice) }}</template>
-                  <template #content>
-                    <p v-if="option.description" class="mt-0 mb-3 text-sm text-muted-color">{{ option.description }}</p>
-                    <ul v-if="planPitch(option.code).length > 0" class="m-0 list-none space-y-2 p-0">
-                      <li v-for="item in planPitch(option.code)" :key="item" class="flex items-start gap-2">
-                        <i class="pi pi-check mt-1 text-primary" />
-                        <span>{{ item }}</span>
-                      </li>
-                    </ul>
-                  </template>
-                  <template #footer>
-                    <Button
-                      class="w-full"
-                      :label="pickedPlan?.code === option.code ? `Solicitar ${option.name}` : 'Elegir'"
-                      :icon="pickedPlan?.code === option.code ? 'pi pi-star' : 'pi pi-check'"
-                      :severity="pickedPlan?.code === option.code ? undefined : 'secondary'"
-                      :outlined="pickedPlan?.code !== option.code"
-                      :loading="requestPlan.isPending.value && pickedPlan?.code === option.code"
-                      @click.stop="pickedPlan?.code === option.code ? askPlanChange(option.code, option.name) : pickPlan(option.code)"
-                    />
-                  </template>
-                </Card>
-              </div>
-            </template>
+          <div class="font-semibold text-xl mb-4">Cambiar de plan</div>
+          <Message v-if="planRequest.data.value" severity="info" :closable="false">
+            Solicitud enviada: {{ planRequest.data.value.requestedPlanName }}.
+          </Message>
+          <div v-else-if="otherPlans.length > 0" class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <Card v-for="option in otherPlans" :key="option.code">
+              <template #title>
+                <span class="flex flex-wrap items-center justify-between gap-2">
+                  {{ option.name }}
+                  <Tag v-if="option.code === RECOMMENDED_PLAN_CODE" value="Recomendado" />
+                </span>
+              </template>
+              <template #subtitle>{{ optionPrice(option.monthlyPrice) }}</template>
+              <template #content>
+                <p v-if="option.description" class="m-0 text-sm text-muted-color">{{ option.description }}</p>
+              </template>
+              <template #footer>
+                <Button
+                  class="w-full"
+                  :label="`Solicitar ${option.name}`"
+                  icon="pi pi-star"
+                  :loading="requestPlan.isPending.value"
+                  @click="askPlanChange(option.code, option.name)"
+                />
+              </template>
+            </Card>
           </div>
         </div>
       </div>

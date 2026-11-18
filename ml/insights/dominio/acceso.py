@@ -46,7 +46,7 @@ def limite_de_acceso(pregunta: str, acceso: dict) -> str | None:
         return None if acceso.get("catalogo") else _MENSAJE["catalogo"]
     if _pide(pregunta, ("stock", "inventario", "existencia", "existencias", "agotar", "agota", "queda", "quedan", "reponer", "reposicion", "surtir", "surte", "compro", "compra", "compras", "comprar", "pedir", "pido")):
         return None if acceso.get("inventario") else _MENSAJE["inventario"]
-    if _pide(pregunta, ("venta", "ventas", "vendio", "vendido", "vendidos", "juntos", "factura", "facturas")):
+    if _pide(pregunta, ("venta", "ventas", "vendio", "vendido", "vendidos", "vende", "venden", "juntos", "factura", "facturas")):
         return None if acceso.get("ventas") else _MENSAJE["ventas"]
     return None
 
@@ -64,9 +64,12 @@ def recortar(resumen: dict, acceso: dict) -> dict:
     if not acceso.get("inventario"):
         resumen["proximos_a_agotar"] = []
         resumen["existencias_bajas"] = []
+        resumen["mayor_stock"] = []
         resumen["consultados"] = []
     if not acceso.get("ventas"):
         resumen["mas_vendidos"] = []
+        resumen["menos_vendidos"] = []
+        resumen["categorias"] = []
         resumen["se_venden_juntos"] = []
     if not acceso.get("reportes"):
         resumen.pop("evaluacion", None)

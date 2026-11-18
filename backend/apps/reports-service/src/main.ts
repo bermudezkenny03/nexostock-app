@@ -2,12 +2,15 @@ import 'dotenv/config';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { assertProductionSecrets } from '@nexostock/common';
+import { json, urlencoded } from 'express';
 import { AppModule } from './app.module';
 import { configureApp, setupSwagger } from './app.setup';
 
 async function bootstrap(): Promise<void> {
   assertProductionSecrets();
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, { bodyParser: false });
+  app.use(json({ limit: '4mb' }));
+  app.use(urlencoded({ extended: true, limit: '4mb' }));
   configureApp(app);
   const swaggerEnabled =
     (process.env.SWAGGER_ENABLED ??

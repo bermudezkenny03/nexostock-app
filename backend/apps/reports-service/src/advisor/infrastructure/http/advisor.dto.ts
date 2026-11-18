@@ -1,10 +1,15 @@
-import { IsArray, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsArray, IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class AdvisorDto {
+  @IsOptional()
   @IsString()
-  @MinLength(1)
   @MaxLength(500)
-  pregunta!: string;
+  pregunta?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(1_900_000)
+  imagen?: string;
 
   @IsOptional()
   @IsArray()

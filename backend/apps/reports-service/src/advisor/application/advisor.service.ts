@@ -16,11 +16,13 @@ export class AdvisorService {
     pregunta: string,
     historial: unknown = [],
     permisos: readonly string[] = [],
+    imagen?: string,
   ) {
     const registros = await this.tienda.leer(accessToken, permisos);
     const snapshot = armarSnapshot(registros.productos, registros.stock, registros.ventas, registros.movimientos);
     return this.insights.asesorar({
       pregunta,
+      imagen,
       businessId,
       permisos,
       snapshot,

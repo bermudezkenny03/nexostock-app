@@ -13,6 +13,7 @@ import { usePermissions } from '@/shared/composables/usePermissions';
 import { Permission } from '@/shared/constants/permissions';
 import AppDataTable from '@/shared/ui/AppDataTable.vue';
 import AppPageHeader from '@/shared/ui/AppPageHeader.vue';
+import AppReadOnlyNotice from '@/shared/ui/AppReadOnlyNotice.vue';
 import AppDialog from '@/shared/ui/AppDialog.vue';
 import AppFormField from '@/shared/ui/AppFormField.vue';
 import AppPermissionGate from '@/shared/ui/AppPermissionGate.vue';
@@ -86,7 +87,11 @@ async function saveMin(): Promise<void> {
 
 <template>
   <div>
-    <AppPageHeader title="Inventario" subtitle="Existencias actuales y el mínimo de cada producto." />
+    <AppPageHeader title="Existencias" subtitle="Existencias actuales y el mínimo de cada producto." />
+    <AppReadOnlyNotice
+      v-if="!canManage"
+      message="Solo lectura."
+    />
     <div class="card">
       <Toolbar class="mb-6">
         <template #start>

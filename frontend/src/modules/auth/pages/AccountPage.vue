@@ -10,6 +10,7 @@ import { useConfirmAction } from '@/shared/composables/useConfirmAction';
 import { useNotify } from '@/shared/composables/useNotify';
 import AppFormField from '@/shared/ui/AppFormField.vue';
 import AppPageHeader from '@/shared/ui/AppPageHeader.vue';
+import { roleLabel } from '@/shared/constants/roles';
 import { initials } from '@/shared/utils/format';
 import { changePasswordSchema } from '../schemas/auth.schemas';
 import { useSessionStore } from '../stores/session';
@@ -73,7 +74,7 @@ async function onLogoutAll(): Promise<void> {
         </div>
         <div class="ml-auto flex flex-wrap items-center gap-3">
           <span class="font-semibold text-surface-900 dark:text-surface-0">{{ session.user?.businessName }}</span>
-          <Tag v-for="role in session.user?.roles ?? []" :key="role" :value="role" severity="secondary" />
+          <Tag v-for="role in session.user?.roles ?? []" :key="role" :value="roleLabel(role)" severity="secondary" />
         </div>
       </div>
     </section>

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from insights.dominio.acceso import limite_de_acceso, recortar, tema_de_administracion
-from insights.dominio.conversacion import MENSAJE_FIJO, cortesia, es_seguimiento, pide_evaluacion
+from insights.dominio.conversacion import MENSAJE_FIJO, cortesia, es_afirmacion, es_seguimiento, pide_evaluacion
 from insights.puertos import Clasificador, Redactor
 
 
@@ -26,6 +26,9 @@ def responder(pregunta: str, resumen: dict, clasificador: Clasificador, ia: Reda
     de_evaluacion = pide_evaluacion(str(resumen.get("pregunta_original") or pregunta)) or pide_evaluacion(pregunta)
     if not decision["es_negocio"] and not resumen.get("consultados") and not sigue and not de_evaluacion:
         return _armar("fuera", MENSAJE_FIJO, resumen)
+    original = str(resumen.get("pregunta_original") or pregunta)
+    if resumen.get("consultados") or es_afirmacion(original):
+        return _armar("consulta", local.redactar(pregunta, resumen) or "", resumen)
     redactado = ia.redactar(pregunta, resumen)
     if redactado:
         return _armar("consulta", redactado, resumen, True)

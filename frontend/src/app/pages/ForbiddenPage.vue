@@ -15,10 +15,10 @@ import Button from 'primevue/button';
             <i class="text-orange-500 pi pi-fw pi-lock text-2xl!" />
           </div>
           <h1 class="text-surface-900 dark:text-surface-0 font-bold text-4xl lg:text-5xl mb-2">Acceso denegado</h1>
-          <span class="text-muted-color mb-8">Tu rol o tu plan no incluyen permiso para ver esta sección.</span>
+          <span class="text-muted-color mb-8">No tienes permiso para esta sección.</span>
           <img src="/images/asset-access.svg" alt="" class="mb-8" width="80%" />
           <div class="col-span-12 mt-8 text-center">
-            <Button as="router-link" label="Ir al inicio" to="/" severity="warn" />
+            <Button as="router-link" label="Volver a mi inicio" to="/" severity="warn" />
           </div>
         </div>
       </div>

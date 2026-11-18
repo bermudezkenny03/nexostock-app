@@ -21,7 +21,7 @@ export const salesModule: AppModule = {
       label: 'Ventas',
       panel: 'business',
       order: 30,
-      items: [{ label: 'Historial', icon: Icon.sales, to: { name: 'sales' }, permissions: [Permission.SALES_VIEW, Permission.REPORTS_VIEW] }],
+      items: [{ label: 'Ventas', icon: Icon.sales, to: { name: 'sales' }, permissions: [Permission.SALES_VIEW, Permission.REPORTS_VIEW] }],
     },
   ],
 };

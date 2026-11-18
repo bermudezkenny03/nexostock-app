@@ -48,6 +48,9 @@ export interface StoreSnapshot {
     stock_dia_anterior: number;
     demanda_dia_anterior: number;
     se_surtio: boolean;
+    unidades_hoy: number;
+    unidades_ayer: number;
+    unidades_semana: number;
     unidades_vendidas: number;
   }[];
   ventas: { fecha: string; productos: string[] }[];
@@ -68,6 +71,15 @@ function ayer(fecha: string): string {
   const [anio, mes, dia] = fecha.split('-').map(Number);
   const cursor = new Date(Date.UTC(anio, mes - 1, dia));
   cursor.setUTCDate(cursor.getUTCDate() - 1);
+  return cursor.toISOString().slice(0, 10);
+}
+
+function inicioSemana(fecha: string): string {
+  const [anio, mes, dia] = fecha.split('-').map(Number);
+  const cursor = new Date(Date.UTC(anio, mes - 1, dia));
+  const diaSemana = cursor.getUTCDay();
+  const retroceso = diaSemana === 0 ? 6 : diaSemana - 1;
+  cursor.setUTCDate(cursor.getUTCDate() - retroceso);
   return cursor.toISOString().slice(0, 10);
 }
 
@@ -93,7 +105,9 @@ export function armarSnapshot(
   const stockPorProducto = new Map(stock.map((item) => [item.productId, item.quantity]));
   const vendidoHoy = new Map<string, number>();
   const vendidoAyer = new Map<string, number>();
+  const vendidoSemana = new Map<string, number>();
   const vendidoTotal = new Map<string, number>();
+  const desdeSemana = inicioSemana(fecha);
   const horas: number[] = [];
 
   for (const venta of ventas) {
@@ -103,6 +117,7 @@ export function armarSnapshot(
       sumar(vendidoTotal, linea.productId, linea.quantity);
       if (dia === fecha) sumar(vendidoHoy, linea.productId, linea.quantity);
       if (dia === diaAnterior) sumar(vendidoAyer, linea.productId, linea.quantity);
+      if (dia >= desdeSemana && dia <= fecha) sumar(vendidoSemana, linea.productId, linea.quantity);
     }
   }
 
@@ -131,6 +146,9 @@ export function armarSnapshot(
           stock_dia_anterior: Math.max(0, actual + salidas - entradas),
           demanda_dia_anterior: vendidoAyer.get(producto.id) ?? 0,
           se_surtio: surtidoHoy.has(producto.id),
+          unidades_hoy: vendidoHoy.get(producto.id) ?? 0,
+          unidades_ayer: vendidoAyer.get(producto.id) ?? 0,
+          unidades_semana: vendidoSemana.get(producto.id) ?? 0,
           unidades_vendidas: vendidoTotal.get(producto.id) ?? 0,
         };
       }),

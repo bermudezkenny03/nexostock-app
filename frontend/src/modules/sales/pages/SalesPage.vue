@@ -13,6 +13,7 @@ import { usePermissions } from '@/shared/composables/usePermissions';
 import { Permission } from '@/shared/constants/permissions';
 import AppDataTable from '@/shared/ui/AppDataTable.vue';
 import AppPageHeader from '@/shared/ui/AppPageHeader.vue';
+import AppReadOnlyNotice from '@/shared/ui/AppReadOnlyNotice.vue';
 import AppDialog from '@/shared/ui/AppDialog.vue';
 import AppPermissionGate from '@/shared/ui/AppPermissionGate.vue';
 import AppStatusBadge from '@/shared/ui/AppStatusBadge.vue';
@@ -109,6 +110,10 @@ async function onCancel(sale: Sale): Promise<void> {
 <template>
   <div>
     <AppPageHeader title="Ventas" subtitle="Historial, totales y estado de cada operación." />
+    <AppReadOnlyNotice
+      v-if="!canManage"
+      message="Solo lectura."
+    />
     <div class="card">
       <Toolbar class="mb-6">
         <template #start>

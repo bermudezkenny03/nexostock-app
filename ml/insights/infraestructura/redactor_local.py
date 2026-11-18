@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from insights.dominio.alcanza import frase_alcanza
+from insights.dominio.conversacion import es_afirmacion
 from insights.dominio.tema import tema_de
 from insights.dominio.texto import plano
 
@@ -56,42 +57,156 @@ def texto_general(resumen: dict) -> str:
     evaluacion = resumen.get("evaluacion")
     if evaluacion:
         return _texto_evaluacion(evaluacion)
-    pregunta = str(resumen.get("pregunta") or "")
+    original = str(resumen.get("pregunta_original") or "")
+    contextual = str(resumen.get("pregunta") or original)
+    pregunta = contextual if es_afirmacion(original) else (original or contextual)
     consultados = resumen.get("consultados") or []
-    if _es_precio(pregunta):
+    if _es_precio(pregunta) or _es_precio(str(resumen.get("pregunta") or "")):
         if consultados:
             nombres = ", ".join(item["producto"] for item in consultados)
             return _sigue(f"No tengo el precio de {nombres}. El resumen solo trae stock y pronóstico.")
         return _sigue("Este resumen no trae precios. Puedo decirte el stock, el pronóstico y qué comprar.")
     tema = tema_de(pregunta)
+    periodo = str(resumen.get("periodo") or "total")
     agotar = resumen.get("proximos_a_agotar") or []
     vendidos = resumen.get("mas_vendidos") or []
     juntos = resumen.get("se_venden_juntos") or []
     if tema == "juntos":
         return _texto_juntos(juntos, consultados)
+    if tema == "ambos":
+        return _texto_ambos(vendidos, resumen.get("menos_vendidos") or [], periodo)
+    if tema == "menos":
+        return _texto_menos(resumen.get("menos_vendidos") or [], periodo)
+    if tema == "categorias":
+        return _texto_categorias(resumen.get("categorias") or [], periodo)
+    if tema == "stock_alto":
+        return _texto_stock(resumen.get("mayor_stock") or [])
     if tema == "vendidos":
-        return _texto_vendidos(vendidos)
+        return _texto_vendidos(vendidos, periodo)
     if consultados:
-        return _sigue(" ".join(_linea_producto(item) for item in consultados))
+        aspectos = _aspectos(pregunta)
+        frases = " ".join(_linea_producto(item, periodo, aspectos) for item in consultados)
+        return frases + _cierre_producto(consultados[0], aspectos)
     if resumen.get("nota"):
         return _cerrado(resumen)
     if tema == "agotar" and agotar:
         return _texto_agotar(agotar)
     if tema == "agotar":
         return _sigue("No hay alertas de stock para resumir hoy.")
-    return _sigue("Puedo decirte qué se puede agotar, qué comprar, lo más vendido y qué se vende junto.")
+    return _sigue(
+        "Puedo decirte qué se puede agotar, qué comprar, lo más vendido, lo que menos se vende y qué se vende junto."
+    )
 
 
-def _linea_producto(item: dict) -> str:
-    frase = f"{item['producto']}: {item['stock_actual']} en stock"
-    demanda = item.get("demanda_pronosticada")
-    if demanda is not None:
-        unidades = int(round(float(demanda)))
-        frase += ", hoy casi no se vendería" if unidades <= 0 else f", hoy se venderían unas {unidades}"
+def _aspectos(pregunta: str) -> set[str]:
+    texto = plano(pregunta)
+    pide: set[str] = set()
+    if any(pista in texto for pista in ("stock", "existencia", "inventario", "queda", "quedan", "cuanto hay", "cuantos hay")):
+        pide.add("stock")
+    if "vend" in texto or "venta" in texto:
+        pide.add("ventas")
+    if any(pista in texto for pista in ("alcanza", "dura", "cuantos dias", "cuanto dura")):
+        pide.add("alcanza")
+    if any(pista in texto for pista in ("tenemos", "lo tenemos", "en la tienda", "esta en")):
+        pide.add("existe")
+    if any(pista in texto for pista in ("categoria", "categorias", "rubro", "rubros")):
+        pide.add("categoria")
+    if any(pista in texto for pista in ("pedir", "pedirlo", "hay que pedir", "reponer")):
+        pide.add("pedir")
+    if "pedir" in pide:
+        return {"pedir"}
+    if pide == {"categoria"}:
+        return {"categoria"}
+    if not pide:
+        pide.update({"stock", "ventas", "alcanza"})
+    if "stock" in pide and "ventas" in pide:
+        pide.add("alcanza")
+    elif "stock" in pide:
+        pide.add("alcanza")
+    if pide <= {"existe"}:
+        return {"existe"}
+    pide.discard("existe")
+    return pide
+
+
+def _texto_ventas(vendidas: int, cuando: str) -> str:
+    if vendidas == 0:
+        return "todavía no se ha vendido" if cuando == "en total" else f"{cuando} no se ha vendido ninguna"
+    if vendidas == 1:
+        return f"{cuando} se ha vendido 1"
+    return f"{cuando} se han vendido {vendidas}"
+
+
+def _linea_producto(item: dict, periodo: str = "total", aspectos: set[str] | None = None) -> str:
+    nombre = item["producto"]
+    stock = int(item.get("stock_actual") or 0)
+    if aspectos == {"existe"} or (aspectos and aspectos <= {"existe"}):
+        if stock == 0:
+            return f"No. {nombre} está en el catálogo, pero ahora no hay unidades."
+        unidades = "1 unidad" if stock == 1 else f"{stock} unidades"
+        return f"Sí. {nombre} está en la tienda, con {unidades}."
+    if aspectos == {"categoria"}:
+        return f"{nombre} es de {item.get('categoria') or 'General'}."
+    if aspectos == {"pedir"}:
+        return _linea_pedir(item)
+    if "unidades_periodo" in item:
+        vendidas = int(item.get("unidades_periodo") or 0)
+        cuando = {"hoy": "hoy", "ayer": "ayer", "semana": "esta semana"}.get(periodo, "en total")
+    else:
+        vendidas = int(item.get("unidades_vendidas") or 0)
+        cuando = "en total"
+    pedidos = aspectos or {"stock", "ventas", "alcanza"}
+    existencia = "1 unidad en stock" if stock == 1 else f"{stock} unidades en stock"
+    ventas = _texto_ventas(vendidas, cuando)
+    if "stock" in pedidos and "ventas" in pedidos:
+        frase = f"{nombre} tiene {existencia} y {ventas}."
+    elif "stock" in pedidos:
+        frase = f"{nombre} tiene {existencia}."
+    elif "ventas" in pedidos:
+        frase = f"{nombre}: {ventas}."
+        total = int(item.get("unidades_vendidas") or 0)
+        if cuando != "en total" and total != vendidas:
+            frase += f" {_texto_ventas(total, 'en total').capitalize()}."
+    else:
+        frase = f"{nombre} tiene {existencia}."
+    if "alcanza" in pedidos:
+        cuanto = item.get("alcanza") or frase_alcanza(item.get("dias_hasta_agotar"))
+        if cuanto:
+            frase += f" {cuanto[:1].upper()}{cuanto[1:]}."
+    return frase
+
+
+def _linea_pedir(item: dict) -> str:
+    nombre = item["producto"]
+    stock = int(item.get("stock_actual") or 0)
+    unidades = "1 unidad" if stock == 1 else f"{stock} unidades"
     cuanto = item.get("alcanza") or frase_alcanza(item.get("dias_hasta_agotar"))
-    if cuanto:
-        frase += f", {cuanto}"
-    return frase + "."
+    dias = item.get("dias_hasta_agotar")
+    if dias is None:
+        return f"De {nombre} no tengo el pronóstico para decir si hay que pedirlo. Hay {unidades}."
+    if float(dias) < 2:
+        razon = f" {cuanto[:1].upper()}{cuanto[1:]}." if cuanto else ""
+        return f"Sí, hay que pedir {nombre} hoy. Quedan {unidades}.{razon}"
+    extra = f" y {cuanto}" if cuanto else ""
+    return f"Todavía no hay que pedir {nombre}. Quedan {unidades}{extra}."
+
+
+def _cierre_producto(item: dict, aspectos: set[str] | None = None) -> str:
+    pedidos = aspectos or {"stock", "ventas", "alcanza"}
+    if pedidos == {"categoria"}:
+        return " ¿Quieres ver cuántas hay en stock?"
+    if pedidos == {"pedir"}:
+        return " ¿Quieres que revisemos las otras existencias bajas?"
+    if pedidos == {"existe"}:
+        return " ¿Quieres ver cuánto se ha vendido?"
+    if pedidos == {"ventas"}:
+        return " ¿Quieres ver cuántas hay en stock?"
+    dias = item.get("dias_hasta_agotar")
+    if dias is not None and float(dias) < 2:
+        return " ¿Quieres que veamos si hay que pedirlo?"
+    if item.get("demanda_pronosticada") is not None or item.get("alcanza"):
+        return " ¿Quieres ver cuánto se vendería hoy?"
+    return " ¿Quieres revisar otro producto?"
 
 
 def _texto_juntos(juntos: list[dict], consultados: list[dict]) -> str:
@@ -112,11 +227,64 @@ def _texto_juntos(juntos: list[dict], consultados: list[dict]) -> str:
     return _sigue("En las ventas de tu tienda todavía no hay dos productos en la misma factura.")
 
 
-def _texto_vendidos(vendidos: list[dict]) -> str:
+def _cuando(periodo: str) -> str:
+    return {"hoy": "hoy", "ayer": "ayer", "semana": "esta semana"}.get(periodo, "en total")
+
+
+def _frase_mas(vendidos: list[dict], periodo: str) -> str:
+    cuando = _cuando(periodo)
     if not vendidos:
-        return _sigue("Todavía no hay ventas registradas para decir qué salió más.")
-    lista = ", ".join(f"{item['producto']} ({item['unidades']})" for item in vendidos[:3])
-    return _sigue(f"Lo que más ha salido: {lista}.")
+        if periodo == "total":
+            return "Todavía no hay ventas registradas para decir qué salió más."
+        return f"No hay ventas {cuando} para decir qué salió más."
+    primero = vendidos[0]
+    return f"Lo que más se vendió {cuando} es {primero['producto']}, con {primero['unidades']} unidades."
+
+
+def _frase_menos(vendidos: list[dict], periodo: str) -> str:
+    if not vendidos:
+        return "No hay productos para comparar lo que menos se vende."
+    primero = vendidos[0]
+    cuando = _cuando(periodo)
+    if int(primero["unidades"]) == 0:
+        if periodo == "total":
+            return f"Lo que menos se vende en total es {primero['producto']}: todavía no tiene ventas."
+        return f"Lo que menos se vendió {cuando} es {primero['producto']}: no tiene ventas {cuando}."
+    return f"Lo que menos se vendió {cuando} es {primero['producto']}, con {primero['unidades']} unidades."
+
+
+def _texto_vendidos(vendidos: list[dict], periodo: str) -> str:
+    return _sigue(_frase_mas(vendidos, periodo))
+
+
+def _texto_menos(vendidos: list[dict], periodo: str) -> str:
+    return _sigue(_frase_menos(vendidos, periodo))
+
+
+def _texto_ambos(mas: list[dict], menos: list[dict], periodo: str) -> str:
+    if not mas and periodo != "total":
+        return _sigue(f"No hay ventas {_cuando(periodo)}.")
+    if mas and menos and mas[0]["producto"] == menos[0]["producto"]:
+        return _sigue(f"{mas[0]['producto']} es el único producto, con {mas[0]['unidades']} unidades {_cuando(periodo)}.")
+    return _sigue(f"{_frase_mas(mas, periodo)} {_frase_menos(menos, periodo)}")
+
+
+def _texto_categorias(categorias: list[dict], periodo: str) -> str:
+    if not categorias or int(categorias[0]["unidades"]) == 0:
+        if periodo == "total":
+            return _sigue("No hay categorías con ventas para comparar.")
+        return _sigue(f"No hay ventas por categoría {_cuando(periodo)}.")
+    primera = categorias[0]
+    return _sigue(
+        f"La categoría que más se vendió {_cuando(periodo)} es {primera['categoria']}, con {primera['unidades']} unidades."
+    )
+
+
+def _texto_stock(mayor: list[dict]) -> str:
+    if not mayor:
+        return _sigue("No hay existencias para comparar.")
+    primero = mayor[0]
+    return _sigue(f"El que más stock tiene es {primero['producto']}, con {primero['stock_actual']}.")
 
 
 def _corto(item: dict) -> str:
