@@ -226,6 +226,34 @@ class TemaAsesorTest(unittest.TestCase):
         }]
         self.assertEqual(pregunta_con_contexto("Si", bajas, productos), "qué productos están escasos")
 
+    def test_muestra_los_productos_que_tiene(self) -> None:
+        self.assertEqual(tema_de("Muéstrame los productos que tengo"), "catalogo")
+        resumen = armar_resumen(_cuerpo("Muéstrame los productos que tengo", _productos()), [])
+        texto = texto_general(resumen)
+        self.assertIn("Tienes 3 productos", texto)
+        self.assertIn("Agua, con 40 unidades", texto)
+        self.assertIn("Arroz, con 2 unidades", texto)
+        self.assertIn("Lapiz, con 8 unidades", texto)
+        self.assertNotIn("qué se agota", texto)
+
+    def test_el_si_responde_la_categoria_que_mas_se_mueve(self) -> None:
+        productos = [
+            {"producto_id": "1", "nombre": "Detergente en polvo 1 kg", "categoria_producto": "Limpieza del hogar", "stock_actual": 0, "unidades_vendidas": 0},
+            {"producto_id": "2", "nombre": "Agua", "categoria_producto": "Bebidas", "stock_actual": 40, "unidades_vendidas": 10},
+        ]
+        historial = [{
+            "rol": "asesor",
+            "texto": "El producto que menos se vende en total es Detergente en polvo 1 kg con 0 unidades. ¿Quieres revisar qué categoría se mueve más?",
+        }]
+        seguida = pregunta_con_contexto("Si", historial, productos)
+        self.assertEqual(seguida, "qué categoría se vende más")
+        cuerpo = _cuerpo(seguida, productos)
+        cuerpo["pregunta_original"] = "Si"
+        cuerpo["historial"] = historial
+        texto = texto_general(armar_resumen(cuerpo, []))
+        self.assertIn("La categoría que más se vendió en total es Bebidas", texto)
+        self.assertNotIn("es de Limpieza", texto)
+
 
 if __name__ == "__main__":
     unittest.main()

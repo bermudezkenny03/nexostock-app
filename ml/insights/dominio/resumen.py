@@ -90,6 +90,17 @@ def _categorias(productos: list[dict], periodo: str) -> list[dict]:
     return [{"categoria": nombre, "unidades": unidades} for nombre, unidades in ordenadas[:5]]
 
 
+def _catalogo(productos: list[dict]) -> list[dict]:
+    ordenados = sorted(productos, key=lambda item: (item.get("nombre") or item.get("producto_id") or "").lower())
+    return [
+        {
+            "producto": item.get("nombre") or item["producto_id"],
+            "stock_actual": int(item.get("stock_actual") or 0),
+        }
+        for item in ordenados
+    ]
+
+
 def _bajas(productos: list[dict]) -> list[dict]:
     ordenados = sorted(productos, key=lambda item: int(item.get("stock_actual") or 0))
     return [
@@ -168,6 +179,7 @@ def armar_resumen(cuerpo: dict, pronosticos: list[dict]) -> dict:
         "se_venden_juntos": _pares(cuerpo.get("ventas") or [], nombres),
         "consultados": _consultados(cuerpo.get("pregunta") or "", productos, por_id, periodo),
         "existencias_bajas": _bajas(productos),
+        "catalogo": _catalogo(productos),
     }
     if not resumen["abierto"]:
         resumen["nota"] = (

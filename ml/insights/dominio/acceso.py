@@ -71,6 +71,8 @@ def recortar(resumen: dict, acceso: dict) -> dict:
         resumen["menos_vendidos"] = []
         resumen["categorias"] = []
         resumen["se_venden_juntos"] = []
+    if not acceso.get("catalogo"):
+        resumen["catalogo"] = []
     if not acceso.get("reportes"):
         resumen.pop("evaluacion", None)
     return resumen
