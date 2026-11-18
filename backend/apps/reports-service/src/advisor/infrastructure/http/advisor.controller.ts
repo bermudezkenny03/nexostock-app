@@ -1,4 +1,4 @@
-import { Body, Controller, Headers, Post } from '@nestjs/common';
+import { Body, Controller, ForbiddenException, Headers, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { CurrentUser, Permission, RequirePermissions, type JwtPayload } from '@nexostock/common';
 import { AdvisorService } from '../../application/advisor.service';
@@ -21,6 +21,9 @@ export class AdvisorController {
     @Headers('authorization') authorization: string,
     @Body() dto: AdvisorDto,
   ) {
+    if (!actor.roles.includes('OWNER')) {
+      throw new ForbiddenException('Nia solo está disponible para el propietario de la tienda');
+    }
     return this.advisor.asesorar(
       bearer(authorization),
       actor.businessId,
