@@ -38,6 +38,13 @@ _AGOTAR = (
     "escas", "desabaste", "en rojo",
 )
 _PALABRA = {"venta", "ventas"}
+_CATALOGO = (
+    "productos que tengo", "que productos tengo", "cuales productos tengo",
+    "mis productos", "muestrame los productos", "muestra los productos",
+    "ensename los productos", "lista de productos", "listado de productos",
+    "cuales son los productos", "productos del catalogo", "mi catalogo",
+    "ver el catalogo", "ver los productos", "que productos hay",
+)
 
 
 def _coincide(texto: str, pista: str) -> bool:
@@ -70,6 +77,8 @@ def tema_de(pregunta: str) -> str:
         return "agotar"
     if _alguna(texto, ("venta", "ventas")):
         return "vendidos"
+    if _alguna(texto, _CATALOGO):
+        return "catalogo"
     return "general"
 
 
@@ -101,6 +110,7 @@ def cifras_de(pregunta: str, resumen: dict) -> dict:
         "categorias": ("categorias",),
         "stock_alto": ("mayor_stock",),
         "juntos": ("se_venden_juntos",),
+        "catalogo": ("catalogo",),
     }
     if "consultados" not in hechos:
         for clave in listas.get(tema, ()):

@@ -123,6 +123,12 @@ def _continuar(historial: list[dict], productos: list[dict]) -> str:
     producto = _producto_en_texto(ultimo, productos)
     if oferta == "bajas":
         return "qué productos están escasos"
+    if oferta == "categorias":
+        return "qué categoría se vende más"
+    if oferta == "vendidos":
+        return "qué es lo más vendido"
+    if oferta == "menos":
+        return "qué es lo que menos se vende"
     if oferta == "pedir" and producto:
         return f"hay que pedir {producto}"
     if oferta == "ventas" and producto:
@@ -144,6 +150,12 @@ def _oferta(texto: str) -> str:
         return "bajas"
     if "pedirlo" in plano_texto or "hay que pedir" in plano_texto:
         return "pedir"
+    if "categoria" in plano_texto and any(pista in plano_texto for pista in ("mueve", "vende", "venta", " mas")):
+        return "categorias"
+    if "se vende mas" in plano_texto or "lo mas vendido" in plano_texto or "cual se vende mas" in plano_texto:
+        return "vendidos"
+    if "se vende menos" in plano_texto or "lo que menos" in plano_texto or "menos se vende" in plano_texto:
+        return "menos"
     if "se venderia hoy" in plano_texto:
         return "hoy"
     if "cuantas hay en stock" in plano_texto:
