@@ -32,6 +32,9 @@ class ProductoBody(BaseModel):
     stock_dia_anterior: int = 0
     demanda_dia_anterior: int = 0
     se_surtio: bool = False
+    unidades_hoy: int = 0
+    unidades_ayer: int = 0
+    unidades_semana: int = 0
     unidades_vendidas: int = 0
 
 
@@ -46,7 +49,8 @@ class TurnoBody(BaseModel):
 
 
 class AsesorBody(BaseModel):
-    pregunta: str
+    pregunta: str = ""
+    imagen: str | None = None
     business_id: str | None = None
     fecha: str | None = None
     tipo_negocio: str | None = None

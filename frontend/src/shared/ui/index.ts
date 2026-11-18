@@ -6,6 +6,7 @@ export { default as AppFormField } from './AppFormField.vue';
 export { default as AppLoadingState } from './AppLoadingState.vue';
 export { default as AppPageHeader } from './AppPageHeader.vue';
 export { default as AppPermissionGate } from './AppPermissionGate.vue';
+export { default as AppReadOnlyNotice } from './AppReadOnlyNotice.vue';
 export { default as AppSearchFilter } from './AppSearchFilter.vue';
 export { default as AppStatCard } from './AppStatCard.vue';
 export { default as AppStatusBadge } from './AppStatusBadge.vue';

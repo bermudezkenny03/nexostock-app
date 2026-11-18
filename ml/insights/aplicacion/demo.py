@@ -31,7 +31,14 @@ def resumen_demo(
     if tipo_tienda:
         tabla = tabla[tabla["tipo_tienda"] == tipo_tienda]
     if tabla.empty:
-        return {"mas_vendidos": [], "proximos_a_agotar": [], "se_venden_juntos": []}
+        return {
+            "mas_vendidos": [],
+            "menos_vendidos": [],
+            "categorias": [],
+            "mayor_stock": [],
+            "proximos_a_agotar": [],
+            "se_venden_juntos": [],
+        }
     fecha = tabla["fecha"].max()
     dia = tabla[tabla["fecha"] == fecha]
     negocio = dia.iloc[0]

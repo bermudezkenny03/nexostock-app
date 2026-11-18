@@ -42,6 +42,7 @@ describe('ProductsPage', () => {
     expect(wrapper.text()).toContain('AGUA-600');
     expect(wrapper.text()).toContain('$1.50');
     expect(wrapper.text()).toContain('Bebidas');
+    expect(wrapper.text()).toContain('Solo lectura');
     expect(wrapper.text()).not.toContain('Nuevo producto');
     expect(wrapper.find('[aria-label="Editar Agua 600 ml"]').exists()).toBe(false);
   });
@@ -54,6 +55,7 @@ describe('ProductsPage', () => {
     await flushAll(50);
 
     expect(wrapper.text()).toContain('Nuevo producto');
+    expect(wrapper.text()).not.toContain('Solo lectura');
     expect(wrapper.find('[aria-label="Editar Agua 600 ml"]').exists()).toBe(true);
   });
 

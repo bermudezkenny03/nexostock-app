@@ -109,7 +109,9 @@ export class ProxyService {
       method: req.method,
       path: req.originalUrl || req.url,
       headers,
-      timeout: Number.parseInt(process.env.PROXY_TIMEOUT_MS ?? '8000', 10),
+      timeout: (req.originalUrl || req.url).includes('/reports/advisor')
+        ? 45_000
+        : Number.parseInt(process.env.PROXY_TIMEOUT_MS ?? '8000', 10),
     };
 
     let settled = false;

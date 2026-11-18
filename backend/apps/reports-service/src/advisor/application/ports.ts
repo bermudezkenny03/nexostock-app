@@ -10,6 +10,7 @@ export interface StorePort {
 
 export interface AdviceRequest {
   pregunta: string;
+  imagen?: string;
   businessId: string;
   permisos: readonly string[];
   snapshot: StoreSnapshot;

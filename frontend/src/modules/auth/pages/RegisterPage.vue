@@ -14,7 +14,7 @@ import { useRouter } from 'vue-router';
 import { describeApiError } from '@/shared/api';
 import { formatInteger, formatPlanPrice } from '@/shared/utils/format';
 import { authApi } from '../api/authApi';
-import { PUBLIC_PLANS, RECOMMENDED_PLAN_CODE, planAudience, planFeatureSet, planPitch, type PublicPlan } from '../constants/plans';
+import { PUBLIC_PLANS, RECOMMENDED_PLAN_CODE, planAudience, planFeatureSet, type PublicPlan } from '../constants/plans';
 import { registerSchema, type RegisterForm } from '../schemas/auth.schemas';
 import { useSessionStore } from '../stores/session';
 
@@ -70,7 +70,7 @@ function limitLines(plan: PublicPlan): string[] {
 }
 
 function highlights(plan: PublicPlan): string[] {
-  return [...planPitch(plan.code), ...limitLines(plan)];
+  return limitLines(plan);
 }
 
 function priceLine(plan: PublicPlan): string {
@@ -173,10 +173,7 @@ const onSubmit = handleSubmit(async (values) => {
     <div class="mb-6 text-center sm:mb-8">
       <p class="mb-2 mt-0 text-sm font-medium text-primary">Paso 1 de 2</p>
       <h1 class="mb-2 mt-0 text-2xl font-medium text-surface-900 dark:text-surface-0 sm:text-3xl">Elige el plan de tu negocio</h1>
-      <p class="mx-auto m-0 max-w-2xl text-sm text-muted-color sm:text-base">
-        El plan que elijas queda en el negocio al crear la cuenta. No hay cobro en esta pantalla.
-        <template v-if="!plansLive"> Si el catálogo no responde, el negocio empieza en Gratis y el cambio se pide después en Mi plan.</template>
-      </p>
+      <p class="mx-auto m-0 max-w-2xl text-sm text-muted-color sm:text-base">El plan queda en el negocio al crear la cuenta.</p>
     </div>
     <div class="mb-5 flex flex-wrap items-center justify-center gap-3 sm:justify-between">
       <SelectButton
@@ -292,7 +289,7 @@ const onSubmit = handleSubmit(async (values) => {
       <h2 class="mb-1 mt-0 text-2xl font-medium text-surface-900 dark:text-surface-0">Datos del negocio</h2>
       <p class="mb-6 mt-0 text-sm text-muted-color">Plan {{ selected.name }} · {{ priceLine(selected) }}. {{ selected.description }}</p>
       <Message v-if="!plansLive && selected.code !== 'FREE'" severity="warn" class="mb-4" :closable="false">
-        El catálogo no está disponible. El negocio quedará en Gratis y podrás pedir {{ selected.name }} desde Mi plan.
+        El catálogo no está disponible. La cuenta queda en Gratis; {{ selected.name }} se pide en Mi plan.
       </Message>
       <Message v-if="submitError" severity="error" class="mb-4" :closable="false" role="alert">{{ submitError }}</Message>
       <div class="mb-4">

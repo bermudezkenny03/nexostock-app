@@ -12,7 +12,6 @@ import { useRouter } from 'vue-router';
 import { AdvisorChat } from '@/modules/advisor';
 import { useSessionStore } from '@/modules/auth';
 import { useLayout } from '@/shared/composables/useLayout';
-import AppConfigurator from './AppConfigurator.vue';
 import AppLogo from './AppLogo.vue';
 
 const { toggleMenu, toggleDarkMode, isDarkTheme } = useLayout();
@@ -68,24 +67,6 @@ function openUserMenu(event: Event): void {
         >
           <i :class="['pi', { 'pi-moon': isDarkTheme, 'pi-sun': !isDarkTheme }]" />
         </button>
-        <div class="relative">
-          <button
-            v-styleclass="{
-              selector: '@next',
-              enterFromClass: 'hidden',
-              enterActiveClass: 'p-anchored-overlay-enter-active',
-              leaveToClass: 'hidden',
-              leaveActiveClass: 'p-anchored-overlay-leave-active',
-              hideOnOutsideClick: true,
-            }"
-            type="button"
-            class="layout-topbar-action layout-topbar-action-highlight"
-            aria-label="Personalizar tema"
-          >
-            <i class="pi pi-palette" />
-          </button>
-          <AppConfigurator />
-        </div>
       </div>
 
       <button
@@ -115,7 +96,7 @@ function openUserMenu(event: Event): void {
             @click="openUserMenu"
           >
             <i class="pi pi-user" />
-            <span>Perfil</span>
+            <span>Mi cuenta</span>
           </button>
         </div>
       </div>

@@ -25,6 +25,7 @@ export interface AdvisorResponse {
 export const advisorApi = {
   async asesorar(payload: {
     pregunta: string;
+    imagen?: string;
     historial?: { rol: 'usuario' | 'asesor'; texto: string }[];
   }): Promise<AdvisorResponse> {
     const { data } = await http.post<AdvisorResponse>('/reports/advisor', payload);

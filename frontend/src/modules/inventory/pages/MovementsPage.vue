@@ -11,6 +11,7 @@ import { usePermissions } from '@/shared/composables/usePermissions';
 import { Permission } from '@/shared/constants/permissions';
 import AppDataTable from '@/shared/ui/AppDataTable.vue';
 import AppPageHeader from '@/shared/ui/AppPageHeader.vue';
+import AppReadOnlyNotice from '@/shared/ui/AppReadOnlyNotice.vue';
 import AppPermissionGate from '@/shared/ui/AppPermissionGate.vue';
 import AppStatusBadge from '@/shared/ui/AppStatusBadge.vue';
 import { formatDateTime, formatInteger } from '@/shared/utils/format';
@@ -58,6 +59,10 @@ const typeStatuses = {
 <template>
   <div>
     <AppPageHeader title="Movimientos" subtitle="Entradas y salidas que cambian el inventario." />
+    <AppReadOnlyNotice
+      v-if="!canManage"
+      message="Solo lectura."
+    />
     <div class="card">
       <Toolbar class="mb-6">
         <template #start>

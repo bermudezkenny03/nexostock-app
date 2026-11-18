@@ -197,10 +197,7 @@ services:
       dockerfile: Dockerfile
     restart: unless-stopped
     env_file:
-      - ./ml/.env.example
-    environment:
-      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
-      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+      - ./ml/.env
     volumes:
       - ./ml/data/operacion:/app/data/operacion
     ports:

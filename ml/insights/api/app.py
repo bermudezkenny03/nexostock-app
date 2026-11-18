@@ -19,6 +19,7 @@ from insights.infraestructura.evaluacion import evaluacion_del_modelo
 from insights.infraestructura.pronostico import PronosticoSklearn
 from insights.infraestructura.redactor_llm import RedactorLlm
 from insights.infraestructura.redactor_local import RedactorLocal
+from insights.infraestructura.vision import aplicar_foto
 app = FastAPI(title="NexoStock insights", version="1.0.0")
 
 _pronostico = PronosticoSklearn()
@@ -53,6 +54,18 @@ def asesor(cuerpo: AsesorBody) -> dict:
     perfil_negocio = perfil_de(cuerpo.business_id)
     cuando = date.fromisoformat(cuerpo.fecha) if cuerpo.fecha else date.today()
     productos = [item.model_dump() for item in cuerpo.productos]
+    nombres = [item["nombre"] for item in productos if item.get("nombre")]
+    pregunta_leida, aviso_foto = aplicar_foto(cuerpo.pregunta.strip(), cuerpo.imagen, nombres)
+    if aviso_foto:
+        return {
+            "llamado_llm": False,
+            "fuera_de_tema": False,
+            "tipo": "consulta",
+            "mensaje": aviso_foto,
+            "resumen": {"mas_vendidos": [], "proximos_a_agotar": [], "se_venden_juntos": []},
+            "pronosticos": [],
+        }
+    cuerpo.pregunta = pregunta_leida
     historial = [
         {"rol": "asesor" if turno.rol == "asesor" else "usuario", "texto": turno.texto.strip()[:500]}
         for turno in cuerpo.historial[-6:]
