@@ -11,6 +11,7 @@ export class InsightsClient implements InsightsPort {
         path: ServicePath.insightsAdvisor,
         body: {
           pregunta: pedido.pregunta,
+          imagen: pedido.imagen,
           business_id: pedido.businessId,
           fecha: pedido.snapshot.fecha,
           jornada: pedido.snapshot.jornada,
@@ -19,7 +20,7 @@ export class InsightsClient implements InsightsPort {
           productos: pedido.snapshot.productos,
           ventas: pedido.snapshot.ventas,
         },
-        timeoutMs: 25_000,
+        timeoutMs: pedido.imagen ? 42_000 : 25_000,
       });
     } catch (error) {
       rethrowUpstream(error);

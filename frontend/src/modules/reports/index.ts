@@ -21,7 +21,7 @@ export const reportsModule: AppModule = {
       label: 'Reportes',
       panel: 'business',
       order: 40,
-      items: [{ label: 'Resumen', icon: Icon.reports, to: { name: 'reports' }, permissions: [Permission.REPORTS_VIEW] }],
+      items: [{ label: 'Reportes', icon: Icon.reports, to: { name: 'reports' }, permissions: [Permission.REPORTS_VIEW] }],
     },
   ],
 };

@@ -13,6 +13,7 @@ import { usePermissions } from '@/shared/composables/usePermissions';
 import { Permission } from '@/shared/constants/permissions';
 import AppDataTable from '@/shared/ui/AppDataTable.vue';
 import AppPageHeader from '@/shared/ui/AppPageHeader.vue';
+import AppReadOnlyNotice from '@/shared/ui/AppReadOnlyNotice.vue';
 import AppPermissionGate from '@/shared/ui/AppPermissionGate.vue';
 import AppSearchFilter from '@/shared/ui/AppSearchFilter.vue';
 import AppStatusBadge from '@/shared/ui/AppStatusBadge.vue';
@@ -101,6 +102,10 @@ function clearFilters(): void {
 <template>
   <div>
     <AppPageHeader title="Productos" subtitle="Catálogo, precios y disponibilidad para la venta." />
+    <AppReadOnlyNotice
+      v-if="!canManage"
+      message="Solo lectura."
+    />
     <div class="card">
       <Toolbar class="mb-6">
         <template #start>

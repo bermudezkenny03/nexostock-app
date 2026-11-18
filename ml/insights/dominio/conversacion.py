@@ -51,11 +51,31 @@ def pide_evaluacion(pregunta: str) -> bool:
     return any(pista in texto for pista in pistas)
 
 
+def es_afirmacion(pregunta: str) -> bool:
+    texto = plano(pregunta)
+    if not texto or len(texto.split()) > 8:
+        return False
+    if texto in {
+        "si", "sip", "sep", "dale", "ok", "okay", "claro", "bueno", "va", "listo",
+        "adelante", "porfa", "por favor", "si por favor", "si claro", "dale pues",
+        "eso", "esa parte", "ese", "revisa", "revisa eso", "revisalo", "mira eso",
+        "veamos", "miremos", "eso si", "si revisa", "de una",
+    }:
+        return True
+    if "esa parte" in texto or "eso revisa" in texto or "revisa eso" in texto or texto.startswith("si "):
+        return True
+    return False
+
+
 def es_seguimiento(pregunta: str) -> bool:
     texto = plano(pregunta)
     piezas = texto.split()
     if not piezas or len(piezas) > 12:
         return False
+    if es_afirmacion(texto):
+        return True
+    if "este producto" in texto or "ese producto" in texto or "el mismo" in texto or "esa parte" in texto:
+        return True
     if texto in {"y", "ese", "esa", "eso", "entonces", "tambien", "si", "dale", "ok", "bueno", "sigue"}:
         return True
     if piezas[0] in {"y", "entonces", "ese", "esa", "eso", "tambien", "sigue", "explicame", "cuanto", "cuantos"}:
@@ -79,6 +99,8 @@ def _producto_mencionado(texto: str, productos: list[dict]) -> str:
 
 
 def pregunta_con_contexto(pregunta: str, historial: list[dict], productos: list[dict]) -> str:
+    if historial and es_afirmacion(pregunta):
+        return _continuar(historial, productos)
     if not historial or not es_seguimiento(pregunta) or _producto_mencionado(pregunta, productos):
         return pregunta
     for turno in reversed(historial):
@@ -89,3 +111,59 @@ def pregunta_con_contexto(pregunta: str, historial: list[dict], productos: list[
         if turno.get("rol") == "usuario" and str(turno.get("texto") or "").strip():
             return f"{pregunta}. Seguimos con: {turno['texto']}"
     return pregunta
+
+
+def _continuar(historial: list[dict], productos: list[dict]) -> str:
+    ultimo = ""
+    for turno in reversed(historial):
+        if turno.get("rol") == "asesor" and str(turno.get("texto") or "").strip():
+            ultimo = str(turno["texto"])
+            break
+    oferta = _oferta(ultimo)
+    producto = _producto_en_texto(ultimo, productos)
+    if oferta == "bajas":
+        return "qué productos están escasos"
+    if oferta == "pedir" and producto:
+        return f"hay que pedir {producto}"
+    if oferta == "ventas" and producto:
+        return f"cuánto se ha vendido {producto}"
+    if oferta == "stock" and producto:
+        return f"cuánto stock tiene {producto}"
+    if oferta == "hoy" and producto:
+        return f"cuánto se vendería hoy {producto}"
+    if oferta == "categoria" and producto:
+        return f"qué categoría es {producto}"
+    if producto:
+        return f"qué más debo saber de {producto}"
+    return "qué productos están escasos"
+
+
+def _oferta(texto: str) -> str:
+    plano_texto = plano(texto)
+    if "existencias bajas" in plano_texto or "otras existencias" in plano_texto:
+        return "bajas"
+    if "pedirlo" in plano_texto or "hay que pedir" in plano_texto:
+        return "pedir"
+    if "se venderia hoy" in plano_texto:
+        return "hoy"
+    if "cuantas hay en stock" in plano_texto:
+        return "stock"
+    if "cuanto se ha vendido" in plano_texto:
+        return "ventas"
+    if "categoria" in plano_texto:
+        return "categoria"
+    return ""
+
+
+def _producto_en_texto(texto: str, productos: list[dict]) -> str:
+    plano_texto = normalizar(texto)
+    mejor = ""
+    puesto = len(plano_texto) + 1
+    for item in productos:
+        nombre = item.get("nombre") or ""
+        for palabra in palabras(nombre):
+            en = plano_texto.find(palabra)
+            if en >= 0 and en < puesto:
+                puesto = en
+                mejor = nombre
+    return mejor

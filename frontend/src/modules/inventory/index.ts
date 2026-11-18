@@ -14,7 +14,7 @@ export const inventoryModule: AppModule = {
       path: '/app/inventory',
       name: 'inventory',
       component: () => import('./pages/StockPage.vue'),
-      meta: { panel: 'business', permissions: INVENTORY_READ, title: 'Inventario' },
+      meta: { panel: 'business', permissions: INVENTORY_READ, title: 'Existencias' },
     },
     {
       path: '/app/inventory/movements',

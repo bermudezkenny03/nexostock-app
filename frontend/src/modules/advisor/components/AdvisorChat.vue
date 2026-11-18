@@ -10,6 +10,7 @@ interface Burbuja {
   id: number;
   rol: 'usuario' | 'asesor';
   texto: string;
+  foto?: string;
   fuera?: boolean;
   consultados?: { producto: string; stock_actual: number; alcanza?: string | null }[];
 }
@@ -21,11 +22,15 @@ const visible = computed(
   () => esPropietario.value && can(Permission.REPORTS_VIEW) && !session.isPlatform,
 );
 const abierto = ref(false);
+const amplio = ref(false);
 const pregunta = ref('');
+const foto = ref('');
+const avisoFoto = ref('');
 const enviando = ref(false);
 const mensajes = ref<Burbuja[]>([]);
 const lista = ref<HTMLElement | null>(null);
 const campo = ref<HTMLTextAreaElement | null>(null);
+const archivo = ref<HTMLInputElement | null>(null);
 let consecutivo = 0;
 
 const puedeInventario = computed(() => can([Permission.INVENTORY_VIEW, Permission.PRODUCTS_VIEW, Permission.SALES_VIEW]));
@@ -59,6 +64,8 @@ function reiniciar(): void {
   cancelarTiempos();
   mensajes.value = [];
   pregunta.value = '';
+  foto.value = '';
+  avisoFoto.value = '';
 }
 
 function programarSilencio(): void {
@@ -78,6 +85,10 @@ function programarSilencio(): void {
 
 function cerrar(): void {
   abierto.value = false;
+}
+
+function ampliar(): void {
+  amplio.value = !amplio.value;
 }
 
 function onTecla(evento: KeyboardEvent): void {
@@ -118,19 +129,50 @@ onBeforeUnmount(() => {
   window.removeEventListener('keydown', onTecla);
 });
 
+async function onFoto(evento: Event): Promise<void> {
+  const entrada = evento.target as HTMLInputElement;
+  const elegido = entrada.files?.[0];
+  entrada.value = '';
+  if (!elegido) return;
+  try {
+    foto.value = await prepararFoto(elegido);
+    avisoFoto.value = '';
+  } catch (causa) {
+    foto.value = '';
+    avisoFoto.value = causa instanceof Error ? causa.message : 'No pude preparar la foto.';
+  }
+}
+
+function quitarFoto(): void {
+  foto.value = '';
+  avisoFoto.value = '';
+}
+
 async function enviar(texto = pregunta.value): Promise<void> {
   const limpio = texto.trim();
-  if (!limpio || enviando.value) return;
+  const adjunta = foto.value;
+  if ((!limpio && !adjunta) || enviando.value) return;
   cancelarTiempos();
   pregunta.value = '';
-  mensajes.value.push({ id: ++consecutivo, rol: 'usuario', texto: limpio });
+  foto.value = '';
+  avisoFoto.value = '';
+  mensajes.value.push({
+    id: ++consecutivo,
+    rol: 'usuario',
+    texto: limpio || 'Foto del producto',
+    foto: adjunta || undefined,
+  });
   enviando.value = true;
   try {
     const historial = mensajes.value.slice(0, -1).slice(-6).map((mensaje) => ({
       rol: mensaje.rol,
       texto: mensaje.texto.slice(0, 500),
     }));
-    const respuesta = await advisorApi.asesorar({ pregunta: limpio, historial });
+    const respuesta = await advisorApi.asesorar({
+      pregunta: limpio,
+      imagen: adjunta || undefined,
+      historial,
+    });
     const consulta = respuesta.tipo === 'consulta';
     mensajes.value.push({
       id: ++consecutivo,
@@ -154,6 +196,27 @@ async function enviar(texto = pregunta.value): Promise<void> {
   }
 }
 
+async function prepararFoto(archivo: File): Promise<string> {
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(archivo.type)) {
+    throw new Error('La foto tiene que ser JPG, PNG o WebP.');
+  }
+  const bitmap = await createImageBitmap(archivo);
+  const escala = Math.min(1, 1024 / Math.max(bitmap.width, bitmap.height));
+  const lienzo = document.createElement('canvas');
+  lienzo.width = Math.max(1, Math.round(bitmap.width * escala));
+  lienzo.height = Math.max(1, Math.round(bitmap.height * escala));
+  const contexto = lienzo.getContext('2d');
+  if (!contexto) {
+    bitmap.close();
+    throw new Error('No pude preparar la foto.');
+  }
+  contexto.drawImage(bitmap, 0, 0, lienzo.width, lienzo.height);
+  bitmap.close();
+  const datos = lienzo.toDataURL('image/jpeg', 0.72);
+  if (datos.length > 1_800_000) throw new Error('La foto quedó muy pesada. Prueba con otra.');
+  return datos;
+}
+
 function onEnter(evento: KeyboardEvent): void {
   if (evento.shiftKey) return;
   evento.preventDefault();
@@ -175,7 +238,7 @@ function onEnter(evento: KeyboardEvent): void {
   </button>
 
   <Teleport to="body">
-    <div v-if="abierto && visible" class="chat-panel" role="dialog" aria-label="Chat de Nia">
+    <div v-if="abierto && visible" class="chat-panel" :class="{ amplio }" role="dialog" aria-label="Chat de Nia">
       <header class="chat-cabeza">
         <div class="chat-identidad">
           <span class="chat-agente" aria-hidden="true">
@@ -204,6 +267,15 @@ function onEnter(evento: KeyboardEvent): void {
           >
             <i class="pi pi-trash" />
           </button>
+          <button
+            type="button"
+            class="chat-cerrar"
+            :aria-label="amplio ? 'Reducir chat' : 'Ampliar chat'"
+            :aria-pressed="amplio"
+            @click="ampliar"
+          >
+            <i :class="amplio ? 'pi pi-window-minimize' : 'pi pi-window-maximize'" />
+          </button>
           <button type="button" class="chat-cerrar" aria-label="Cerrar chat" @click="cerrar">
             <i class="pi pi-times" />
           </button>
@@ -216,7 +288,7 @@ function onEnter(evento: KeyboardEvent): void {
             <i class="pi pi-sparkles chat-saludo-icono" aria-hidden="true" />
             <div class="chat-bienvenida">
               <p>{{ saludoInicial }}</p>
-              <p class="chat-pista">Puedes preguntarme por el stock, qué comprar, lo más vendido y qué se vende junto.</p>
+              <p class="chat-pista">Puedes preguntarme por el stock, qué comprar, lo más vendido o adjuntar la foto de un producto.</p>
             </div>
           </div>
           <p class="chat-ejemplos-titulo">Ejemplos de preguntas</p>
@@ -225,14 +297,11 @@ function onEnter(evento: KeyboardEvent): void {
           </div>
         </div>
 
-        <article v-for="mensaje in mensajes" :key="mensaje.id" class="burbuja" :class="mensaje.rol">
-          <p>{{ mensaje.texto }}</p>
-          <ul v-if="mensaje.consultados?.length" class="chat-detalle">
-            <li v-for="item in mensaje.consultados" :key="item.producto">
-              <strong>{{ item.producto }}</strong>
-              <span>{{ item.stock_actual }} en stock<span v-if="item.alcanza"> · {{ item.alcanza }}</span></span>
-            </li>
-          </ul>
+        <article v-for="mensaje in mensajes" :key="mensaje.id" class="burbuja" :class="[mensaje.rol, { 'con-foto': mensaje.foto }]">
+          <figure v-if="mensaje.foto" class="chat-foto-enviada">
+            <img :src="mensaje.foto" alt="Foto enviada" />
+          </figure>
+          <p v-if="mensaje.texto">{{ mensaje.texto }}</p>
         </article>
 
         <div v-if="enviando" class="burbuja asesor chat-escribiendo" role="status" aria-label="Nia está escribiendo">
@@ -243,17 +312,46 @@ function onEnter(evento: KeyboardEvent): void {
       </div>
 
       <form class="chat-entrada" @submit.prevent="enviar()">
-        <textarea
-          ref="campo"
-          v-model="pregunta"
-          rows="1"
-          placeholder="Escribe tu pregunta..."
-          aria-label="Pregunta para Nia"
-          @keydown.enter="onEnter"
-        />
-        <button type="submit" aria-label="Enviar" :disabled="enviando || !pregunta.trim()">
-          <i class="pi pi-send" />
-        </button>
+        <div v-if="foto" class="chat-foto">
+          <img :src="foto" alt="Foto adjunta" />
+          <button type="button" aria-label="Quitar foto" @click="quitarFoto">
+            <i class="pi pi-times" />
+          </button>
+        </div>
+        <p v-if="avisoFoto" class="chat-aviso">{{ avisoFoto }}</p>
+        <div class="chat-fila">
+          <div class="chat-campo">
+            <textarea
+              ref="campo"
+              v-model="pregunta"
+              rows="1"
+              placeholder="Escribe tu pregunta..."
+              aria-label="Pregunta para Nia"
+              @keydown.enter="onEnter"
+            />
+            <input
+              ref="archivo"
+              class="chat-archivo"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              aria-label="Adjuntar foto del producto"
+              @change="onFoto"
+            />
+            <button
+              type="button"
+              class="chat-adjuntar"
+              :class="{ 'chat-adjuntar-activa': foto }"
+              aria-label="Adjuntar foto"
+              :disabled="enviando"
+              @click="archivo?.click()"
+            >
+              <i class="pi pi-image" />
+            </button>
+          </div>
+          <button class="chat-enviar" type="submit" aria-label="Enviar" :disabled="enviando || (!pregunta.trim() && !foto)">
+            <i class="pi pi-send" />
+          </button>
+        </div>
       </form>
     </div>
   </Teleport>
@@ -274,6 +372,17 @@ function onEnter(evento: KeyboardEvent): void {
   border-radius: 1.25rem;
   overflow: hidden;
   box-shadow: 0 16px 40px color-mix(in srgb, var(--text-color) 12%, transparent);
+  transition: width 0.18s ease, height 0.18s ease;
+}
+
+.chat-panel.amplio {
+  width: min(30rem, calc(100vw - 2rem));
+  height: auto;
+  max-height: min(36rem, calc(100vh - 2.5rem));
+}
+
+.chat-panel.amplio .chat-lista {
+  flex: 0 1 auto;
 }
 
 .chat-cabeza {
@@ -522,14 +631,29 @@ function onEnter(evento: KeyboardEvent): void {
   border-top: 1px solid var(--surface-border);
 }
 
+.chat-fila {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.chat-campo {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
 .chat-entrada textarea {
-  flex: 1;
+  width: 100%;
+  box-sizing: border-box;
   resize: none;
   border: 1px solid var(--surface-border);
   background: var(--surface-ground);
   color: var(--text-color);
   border-radius: 0.9rem;
-  padding: 0.7rem 0.85rem;
+  padding: 0.7rem 2.6rem 0.7rem 0.85rem;
   font: inherit;
   min-height: 2.75rem;
   max-height: 7rem;
@@ -540,7 +664,122 @@ function onEnter(evento: KeyboardEvent): void {
   border-color: var(--primary-color);
 }
 
-.chat-entrada > button {
+.chat-archivo {
+  display: none;
+}
+
+.burbuja.con-foto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  width: min(100%, 18.5rem);
+  padding: 0.4rem;
+}
+
+.burbuja.con-foto p {
+  padding: 0.1rem 0.5rem 0.35rem;
+}
+
+.chat-foto-enviada {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 10rem;
+  background: #fff;
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.chat-foto-enviada img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.chat-aviso {
+  flex: 1 0 100%;
+}
+
+.chat-foto {
+  position: relative;
+  flex: 0 0 auto;
+  align-self: flex-end;
+  margin-left: auto;
+  width: 7.5rem;
+  height: 7.5rem;
+  padding: 0;
+  border-radius: 0.9rem;
+  background: #fff;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--text-color) 16%, transparent);
+}
+
+.chat-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: inherit;
+  display: block;
+}
+
+.chat-foto button,
+.chat-adjuntar {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted-color);
+  cursor: pointer;
+}
+
+.chat-foto button {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, #111 70%, transparent);
+  color: #fff;
+}
+
+.chat-adjuntar {
+  position: absolute;
+  right: 0.15rem;
+  bottom: 0.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 999px;
+}
+
+.chat-adjuntar:hover,
+.chat-adjuntar-activa {
+  color: var(--primary-color);
+}
+
+.chat-foto button:hover {
+  background: #111;
+  color: #fff;
+}
+
+.chat-adjuntar:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.chat-aviso {
+  margin: 0;
+  color: var(--text-muted-color);
+  font-size: 0.8rem;
+}
+
+.chat-enviar {
+  flex: 0 0 2.75rem;
   width: 2.75rem;
   height: 2.75rem;
   border: 0;
@@ -550,7 +789,7 @@ function onEnter(evento: KeyboardEvent): void {
   cursor: pointer;
 }
 
-.chat-entrada > button:disabled {
+.chat-enviar:disabled {
   opacity: 0.45;
   cursor: default;
 }
