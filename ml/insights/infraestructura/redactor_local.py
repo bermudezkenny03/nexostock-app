@@ -81,6 +81,8 @@ def texto_general(resumen: dict) -> str:
         return _texto_categorias(resumen.get("categorias") or [], periodo)
     if tema == "stock_alto":
         return _texto_stock(resumen.get("mayor_stock") or [])
+    if tema == "catalogo":
+        return _texto_catalogo(resumen.get("catalogo") or [])
     if tema == "vendidos":
         return _texto_vendidos(vendidos, periodo)
     if consultados:
@@ -258,7 +260,7 @@ def _texto_vendidos(vendidos: list[dict], periodo: str) -> str:
 
 
 def _texto_menos(vendidos: list[dict], periodo: str) -> str:
-    return _sigue(_frase_menos(vendidos, periodo))
+    return _frase_menos(vendidos, periodo) + " ¿Quieres revisar qué categoría se mueve más?"
 
 
 def _texto_ambos(mas: list[dict], menos: list[dict], periodo: str) -> str:
@@ -275,9 +277,26 @@ def _texto_categorias(categorias: list[dict], periodo: str) -> str:
             return _sigue("No hay categorías con ventas para comparar.")
         return _sigue(f"No hay ventas por categoría {_cuando(periodo)}.")
     primera = categorias[0]
-    return _sigue(
-        f"La categoría que más se vendió {_cuando(periodo)} es {primera['categoria']}, con {primera['unidades']} unidades."
+    return (
+        f"La categoría que más se vendió {_cuando(periodo)} es {primera['categoria']}, "
+        f"con {primera['unidades']} unidades. ¿Quieres ver cuál se vende más?"
     )
+
+
+def _texto_catalogo(items: list[dict]) -> str:
+    if not items:
+        return _sigue("Todavía no tienes productos en el catálogo.")
+    partes = []
+    for item in items:
+        stock = int(item.get("stock_actual") or 0)
+        if stock == 0:
+            partes.append(f"{item['producto']}, sin unidades")
+        elif stock == 1:
+            partes.append(f"{item['producto']}, con 1 unidad")
+        else:
+            partes.append(f"{item['producto']}, con {stock} unidades")
+    lista = partes[0] if len(partes) == 1 else ", ".join(partes[:-1]) + " y " + partes[-1]
+    return f"Tienes {len(items)} productos: {lista}. ¿Quieres ver cuál se vende más?"
 
 
 def _texto_stock(mayor: list[dict]) -> str:
