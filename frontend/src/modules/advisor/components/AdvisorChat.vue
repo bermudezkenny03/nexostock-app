@@ -16,7 +16,10 @@ interface Burbuja {
 
 const session = useSessionStore();
 const { can } = usePermissions();
-const visible = computed(() => can(Permission.REPORTS_VIEW) && !session.isPlatform);
+const esPropietario = computed(() => (session.user?.roles ?? []).includes('OWNER'));
+const visible = computed(
+  () => esPropietario.value && can(Permission.REPORTS_VIEW) && !session.isPlatform,
+);
 const abierto = ref(false);
 const pregunta = ref('');
 const enviando = ref(false);

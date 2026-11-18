@@ -64,6 +64,6 @@ uvicorn service:app --host 127.0.0.1 --port 3010
 - `POST /api/insights/predecir`
 - `POST /api/insights/asesor`
 
-En la app se abre desde el icono de chat de la barra superior, solo para quien administra la tienda. El saludo es “Hola” y el nombre de quien inició sesión. Ese chat llama a `reports-service`, que lee productos, stock y ventas del negocio del token y recién ahí llama a este servicio (`INSIGHTS_SERVICE_URL`, puerto 3010). No consulta otras tiendas.
+En la app se abre desde el icono de chat de la barra superior. Solo lo ve el propietario de una tienda en plan Básico o Pro: ese rol es `OWNER` y el permiso `reports.view` no está en el plan Gratis. No lo ven el administrador de inventario, el empleado de ventas, un rol creado a mano ni el superadministrador de la plataforma. El saludo es “Hola” y el nombre de quien inició sesión. Ese chat llama a `reports-service`, que lee productos, stock y ventas del negocio del token y recién ahí llama a este servicio (`INSIGHTS_SERVICE_URL`, puerto 3010). No consulta otras tiendas.
 
 El clasificador de preguntas acertó 12 de 12 frases que no vio al entrenarse. El resultado está en `models/examen_intencion.json`.
