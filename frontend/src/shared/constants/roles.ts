@@ -6,5 +6,5 @@ const ROLE_LABELS: Record<string, string> = {
 };
 
 export function roleLabel(code: string): string {
-  return ROLE_LABELS[code] ?? code.replaceAll('_', ' ');
+  return ROLE_LABELS[code] ?? code.replace(/_/g, ' ');
 }
