@@ -28,6 +28,8 @@ test('el chart nombra cada servicio y el gateway que usa nginx', () => {
   assert.match(chart, /^name: nexostock/m);
   assert.match(values, /publicOrigin: https:\/\/nexostock\.pro/);
   assert.match(values, /create: false/);
+  assert.doesNotMatch(values, /tag: latest/);
+  assert.match(read('.github/workflows/pipeline.yml'), /pin the image tag/);
   assert.doesNotMatch(values, /laboratorio/);
   assert.doesNotMatch(values, /nexostock\.lab/);
   assert.doesNotMatch(read('gitops/argocd/application.yaml'), /values-lab\.yaml/);
@@ -90,6 +92,8 @@ function chartSets(valuesFile) {
     '-f',
     valuesFile,
     '--set',
+    'image.tag=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+    '--set',
     'ingress.enabled=true',
     '--set',
     'secret.create=true',
@@ -110,6 +114,10 @@ function assertRendered(manifest) {
   }
   assert.match(manifest, /name: nexostock-gateway/);
   assert.match(manifest, /kind: StatefulSet/);
+  assert.match(manifest, /nexostock-api-gateway:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/);
+  assert.match(manifest, /storage\.tsdb\.path=\/prometheus/);
+  assert.match(manifest, /mountPath: \/prometheus/);
+  assert.doesNotMatch(manifest, /:latest/);
   assert.match(manifest, /kind: Ingress/);
   assert.match(manifest, /nexostock-gateway\.nexostock\.svc:3000/);
   assert.match(manifest, /postgresql:\/\/nexostock:\$\(POSTGRES_PASSWORD\)@postgres:5432\/auth\?schema=auth/);
