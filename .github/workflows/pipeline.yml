@@ -213,13 +213,7 @@ jobs:
             docker run --rm -e TRIVY_USERNAME -e TRIVY_PASSWORD aquasec/trivy:0.58.1 image \
               --severity CRITICAL --exit-code 1 --ignore-unfixed "$imagen"
             authfile="$(mktemp)"
-            cat > "$authfile" <<EOF
-registry:
-  auth:
-    - authority: "ghcr.io"
-      username: "${TRIVY_USERNAME}"
-      password: "${TRIVY_PASSWORD}"
-EOF
+            printf 'registry:\n  auth:\n    - authority: "ghcr.io"\n      username: "%s"\n      password: "%s"\n' "$TRIVY_USERNAME" "$TRIVY_PASSWORD" > "$authfile"
             docker run --rm -v "$authfile:/syft.yaml:ro" -v "$PWD/sbom:/out" \
               anchore/syft:v1.18.1 -c /syft.yaml "registry:${imagen}" \
               -o "spdx-json=/out/${nombre}.spdx.json"
