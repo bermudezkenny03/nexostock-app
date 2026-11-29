@@ -167,7 +167,7 @@ jobs:
     name: Subir
     needs: [construir, plataforma, seguridad]
     permissions:
-      contents: read
+      contents: write
       packages: write
       id-token: write
     if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v'))
@@ -187,9 +187,6 @@ jobs:
             local nombre="$1"
             shift
             local etiquetas=(-t "ghcr.io/${owner}/nexostock-${nombre}:${GITHUB_SHA}")
-            if [ "$GITHUB_REF" = "refs/heads/main" ] || [ "$GITHUB_REF" = "refs/heads/master" ]; then
-              etiquetas+=(-t "ghcr.io/${owner}/nexostock-${nombre}:latest")
-            fi
             if [ "${GITHUB_REF#refs/tags/}" != "$GITHUB_REF" ]; then
               etiquetas+=(-t "ghcr.io/${owner}/nexostock-${nombre}:${GITHUB_REF#refs/tags/}")
             fi
@@ -223,3 +220,15 @@ jobs:
         with:
           name: sbom-imagenes
           path: sbom/
+      - name: Fijar el SHA en el chart
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+        run: |
+          sed -i "s/^  tag: .*/  tag: ${GITHUB_SHA}/" deploy/helm/nexostock/values.yaml
+          git add deploy/helm/nexostock/values.yaml
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(deploy): pin the image tag to ${GITHUB_SHA} [skip ci]"
+          git push

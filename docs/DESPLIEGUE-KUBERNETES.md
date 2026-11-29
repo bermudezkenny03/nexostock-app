@@ -1,6 +1,6 @@
 # Despliegue en Kubernetes
 
-El chart `deploy/helm/nexostock` describe el mismo sistema que el Compose de producción: PostgreSQL, los seis servicios Node, el asesor, el gateway y el frontend. También levanta Prometheus y Grafana en el namespace. Las imágenes son las que publica el pipeline en `ghcr.io/bermudezkenny03/nexostock-*`.
+El chart `deploy/helm/nexostock` describe el mismo sistema que el Compose de producción: PostgreSQL, los seis servicios Node, el asesor, el gateway y el frontend. También levanta Prometheus y Grafana en el namespace. Las imágenes son las que publica el pipeline en `ghcr.io/bermudezkenny03/nexostock-*`. `image.tag` es el SHA de ese commit, no `latest`: al publicar en `main`, el pipeline lo escribe en `values.yaml`. Prometheus guarda las series en un volumen de 2Gi durante los 30 días del SLO.
 
 `values.yaml` es la configuración de NexoStock. El origen público es `https://nexostock.pro` y el correo de administración es `admin@nexostock.pro`, igual que `.env.production.example`. Los secretos quedan vacíos: el chart no los versiona.
 

@@ -2,7 +2,8 @@ namespace: nexostock
 
 image:
   registry: ghcr.io/bermudezkenny03
-  tag: latest
+  # El pipeline escribe aquí el SHA de 40 caracteres al publicar. No uses latest.
+  tag: ""
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []
@@ -40,6 +41,8 @@ ingress:
 observability:
   enabled: true
   retention: 30d
+  storage: 2Gi
+  storageClass: ""
   prometheusImage: prom/prometheus:v2.55.1
   grafanaImage: grafana/grafana:11.4.0
 
