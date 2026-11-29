@@ -25,6 +25,7 @@ describe('resolveGatewayRoute', () => {
     expect(resolveGatewayRoute('/api/internal/stock/deduct')).toBe('internal');
     expect(resolveGatewayRoute('/api/unknown')).toBeNull();
     expect(resolveGatewayRoute('/api/health')).toBe('local');
+    expect(resolveGatewayRoute('/api/metrics')).toBe('local');
     expect(resolveGatewayRoute('/api/insights/asesor')).toBeNull();
   });
 });

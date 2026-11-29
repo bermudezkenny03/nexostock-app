@@ -52,7 +52,7 @@ export const GATEWAY_ROUTES: readonly GatewayRoute[] = [
 
 export function resolveGatewayRoute(url: string): GatewayRoute | 'internal' | 'local' | null {
   const pathname = url.split('?')[0];
-  if (pathname === '/api/health') {
+  if (pathname === '/api/health' || pathname === '/api/metrics') {
     return 'local';
   }
   if (pathname === '/api/internal' || pathname.startsWith('/api/internal/')) {

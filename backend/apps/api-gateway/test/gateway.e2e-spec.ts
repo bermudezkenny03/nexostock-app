@@ -46,6 +46,16 @@ describe('API gateway', () => {
     await app.close();
   });
 
+  it('publishes prometheus metrics without a token', async () => {
+    await request(app.getHttpServer()).get('/api/health');
+    const response = await request(app.getHttpServer()).get('/api/metrics');
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toContain('text/plain');
+    expect(response.text).toContain('nexostock_health_probe_total{result="degraded"}');
+    expect(response.text).toContain('nexostock_upstream_up{upstream="products"} 0');
+    expect(response.text).toContain('nexostock_http_requests_total');
+  });
+
   it('reports upstream health without a token', async () => {
     const response = await request(app.getHttpServer()).get('/api/health');
     expect(response.status).toBe(200);
