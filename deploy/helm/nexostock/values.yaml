@@ -3,7 +3,7 @@ namespace: nexostock
 image:
   registry: ghcr.io/bermudezkenny03
   # El pipeline escribe aquí el SHA de 40 caracteres al publicar. No uses latest.
-  tag: ""
+  tag: 18f9b4bdc2a3fa9ee2b507aef6e361f77fb838ec
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []
