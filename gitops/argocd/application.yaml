@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: nexostock
+  namespace: argocd
+spec:
+  project: nexostock
+  source:
+    repoURL: https://github.com/bermudezkenny03/nexostock-app.git
+    targetRevision: main
+    path: deploy/helm/nexostock
+    helm:
+      valueFiles:
+        - values.yaml
+        - values-lab.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: nexostock
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
