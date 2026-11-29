@@ -6,6 +6,7 @@ import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
+import { observeHttp } from './metrics';
 import { ProxyService } from './proxy.service';
 
 export async function createGateway(): Promise<INestApplication> {
@@ -16,7 +17,14 @@ export async function createGateway(): Promise<INestApplication> {
   server.use(cors(buildCorsOptions()));
 
   let handle: express.RequestHandler = (_req, _res, next) => next();
-  server.use((req, res, next) => handle(req, res, next));
+  server.use((req, res, next) => {
+    const started = process.hrtime.bigint();
+    res.on('finish', () => {
+      const seconds = Number(process.hrtime.bigint() - started) / 1e9;
+      observeHttp(req.method, req.path || req.url, res.statusCode, seconds);
+    });
+    handle(req, res, next);
+  });
 
   const app = await NestFactory.create(AppModule, new ExpressAdapter(server), {
     bodyParser: false,
@@ -26,7 +34,7 @@ export async function createGateway(): Promise<INestApplication> {
 
   const proxy = app.get(ProxyService);
   handle = (req, res, next) => {
-    if (req.method === 'GET' && req.path === '/api/health') {
+    if (req.method === 'GET' && (req.path === '/api/health' || req.path === '/api/metrics')) {
       next();
       return;
     }

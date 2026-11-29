@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: nexostock
+  namespace: argocd
+spec:
+  description: NexoStock en el laboratorio
+  sourceRepos:
+    - https://github.com/bermudezkenny03/nexostock-app.git
+  destinations:
+    - namespace: nexostock
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"
