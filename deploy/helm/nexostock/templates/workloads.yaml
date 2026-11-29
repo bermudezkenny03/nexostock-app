@@ -1,0 +1,155 @@
+{{- range $name, $svc := .Values.services }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Values.namespace }}
+  labels:
+    app.kubernetes.io/name: nexostock
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+    app.kubernetes.io/component: {{ $name }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: nexostock
+      app.kubernetes.io/component: {{ $name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: nexostock
+        app.kubernetes.io/instance: {{ $.Release.Name }}
+        app.kubernetes.io/component: {{ $name }}
+    spec:
+      {{- with $.Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if $svc.database }}
+      initContainers:
+        - name: wait-postgres
+          image: {{ $.Values.postgres.image }}
+          command: ["sh", "-c", "until pg_isready -h postgres -U nexostock; do sleep 2; done"]
+      {{- end }}
+      containers:
+        - name: {{ $name }}
+          image: {{ $.Values.image.registry }}/{{ $svc.image }}:{{ $.Values.image.tag }}
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ $svc.port }}
+          {{- if eq $svc.role "auth" }}
+          command: ["sh", "-c"]
+          args:
+            - ./node_modules/.bin/prisma migrate deploy && node dist/bootstrap.js && node dist/main.js
+          {{- end }}
+          env:
+            {{- if eq $svc.role "insights" }}
+            - name: LLM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: nexostock-secrets
+                  key: llmApiKey
+            - name: LLM_BASE_URL
+              value: {{ $.Values.llm.baseUrl | quote }}
+            - name: LLM_MODEL
+              value: {{ $.Values.llm.model | quote }}
+            {{- else if ne $svc.role "frontend" }}
+            - name: NODE_ENV
+              value: {{ $.Values.nodeEnv | quote }}
+            - name: PORT
+              value: {{ $svc.port | quote }}
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: nexostock-secrets
+                  key: jwtSecret
+            - name: JWT_ISSUER
+              value: nexostock-auth
+            - name: JWT_AUDIENCE
+              value: nexostock-api
+            - name: INTERNAL_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: nexostock-secrets
+                  key: internalApiKey
+            {{- if $svc.database }}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: nexostock-secrets
+                  key: postgresPassword
+            - name: DATABASE_URL
+              value: "postgresql://nexostock:$(POSTGRES_PASSWORD)@postgres:5432/{{ $svc.database }}?schema={{ $svc.schema }}"
+            - name: RUN_SEED
+              value: "false"
+            - name: CHECKPOINT_DISABLE
+              value: "1"
+            {{- end }}
+            {{- if or (eq $svc.role "auth") (eq $svc.role "gateway") }}
+            - name: CORS_ORIGINS
+              value: {{ $.Values.publicOrigin | quote }}
+            {{- end }}
+            {{- if eq $svc.role "auth" }}
+            - name: REGISTRATION_ENABLED
+              value: {{ $.Values.registrationEnabled | quote }}
+            - name: JWT_EXPIRES_IN
+              value: {{ $.Values.jwtExpiresIn | quote }}
+            - name: SUPER_ADMIN_EMAIL
+              valueFrom:
+                secretKeyRef:
+                  name: nexostock-secrets
+                  key: superAdminEmail
+            - name: SUPER_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: nexostock-secrets
+                  key: superAdminPassword
+            {{- end }}
+            {{- range $key, $value := $svc.env }}
+            - name: {{ $key }}
+              value: {{ $value | quote }}
+            {{- end }}
+            {{- end }}
+          startupProbe:
+            httpGet:
+              path: {{ $svc.probePath }}
+              port: http
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            httpGet:
+              path: {{ $svc.probePath }}
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: {{ $svc.probePath }}
+              port: http
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $svc.serviceName | default $name }}
+  namespace: {{ $.Values.namespace }}
+  labels:
+    app.kubernetes.io/name: nexostock
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+    app.kubernetes.io/component: {{ $name }}
+spec:
+  selector:
+    app.kubernetes.io/name: nexostock
+    app.kubernetes.io/component: {{ $name }}
+  ports:
+    - name: http
+      port: {{ $svc.port }}
+      targetPort: http
+{{- end }}

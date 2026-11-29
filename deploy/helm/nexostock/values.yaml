@@ -1,0 +1,112 @@
+namespace: nexostock
+
+image:
+  registry: ghcr.io/bermudezkenny03
+  tag: latest
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+publicOrigin: https://nexostock.lab.local
+registrationEnabled: "true"
+jwtExpiresIn: 15m
+nodeEnv: production
+
+secret:
+  postgresPassword: ""
+  jwtSecret: ""
+  internalApiKey: ""
+  superAdminEmail: admin@nexostock.lab
+  superAdminPassword: ""
+  grafanaAdminPassword: ""
+  llmApiKey: ""
+
+llm:
+  baseUrl: https://generativelanguage.googleapis.com/v1beta/openai
+  model: gemini-3.5-flash-lite
+
+postgres:
+  image: postgres:16-alpine
+  storage: 2Gi
+  storageClass: ""
+
+ingress:
+  enabled: false
+  className: nginx
+  host: nexostock.lab.local
+
+observability:
+  enabled: true
+  retention: 30d
+  prometheusImage: prom/prometheus:v2.55.1
+  grafanaImage: grafana/grafana:11.4.0
+
+services:
+  auth-service:
+    image: nexostock-auth-service
+    port: 3001
+    probePath: /api/health
+    role: auth
+    database: auth
+    schema: auth
+  products-service:
+    image: nexostock-products-service
+    port: 3002
+    probePath: /api/health
+    role: catalog
+    database: products
+    schema: products
+    env:
+      AUTH_SERVICE_URL: http://auth-service:3001
+      INVENTORY_SERVICE_URL: http://inventory-service:3003
+  inventory-service:
+    image: nexostock-inventory-service
+    port: 3003
+    probePath: /api/health
+    role: catalog
+    database: inventory
+    schema: inventory
+    env:
+      PRODUCTS_SERVICE_URL: http://products-service:3002
+  sales-service:
+    image: nexostock-sales-service
+    port: 3004
+    probePath: /api/health
+    role: catalog
+    database: sales
+    schema: sales
+    env:
+      PRODUCTS_SERVICE_URL: http://products-service:3002
+      INVENTORY_SERVICE_URL: http://inventory-service:3003
+  reports-service:
+    image: nexostock-reports-service
+    port: 3005
+    probePath: /api/health
+    role: reports
+    env:
+      PRODUCTS_SERVICE_URL: http://products-service:3002
+      INVENTORY_SERVICE_URL: http://inventory-service:3003
+      SALES_SERVICE_URL: http://sales-service:3004
+      INSIGHTS_SERVICE_URL: http://insights-service:3010
+  insights-service:
+    image: nexostock-insights-service
+    port: 3010
+    probePath: /api/health
+    role: insights
+  api-gateway:
+    image: nexostock-api-gateway
+    port: 3000
+    probePath: /api/health
+    role: gateway
+    serviceName: nexostock-gateway
+    env:
+      AUTH_SERVICE_URL: http://auth-service:3001
+      PRODUCTS_SERVICE_URL: http://products-service:3002
+      INVENTORY_SERVICE_URL: http://inventory-service:3003
+      SALES_SERVICE_URL: http://sales-service:3004
+      REPORTS_SERVICE_URL: http://reports-service:3005
+  frontend:
+    image: nexostock-frontend
+    port: 8080
+    probePath: /healthz
+    role: frontend
