@@ -212,8 +212,18 @@ jobs:
             imagen="ghcr.io/${owner}/nexostock-${nombre}:${GITHUB_SHA}"
             docker run --rm -e TRIVY_USERNAME -e TRIVY_PASSWORD aquasec/trivy:0.58.1 image \
               --severity CRITICAL --exit-code 1 --ignore-unfixed "$imagen"
-            docker run --rm -v "$HOME/.docker/config.json:/root/.docker/config.json:ro" -v "$PWD/sbom:/out" \
-              anchore/syft:v1.18.1 "$imagen" -o "spdx-json=/out/${nombre}.spdx.json"
+            authfile="$(mktemp)"
+            cat > "$authfile" <<EOF
+registry:
+  auth:
+    - authority: "ghcr.io"
+      username: "${TRIVY_USERNAME}"
+      password: "${TRIVY_PASSWORD}"
+EOF
+            docker run --rm -v "$authfile:/syft.yaml:ro" -v "$PWD/sbom:/out" \
+              anchore/syft:v1.18.1 -c /syft.yaml "registry:${imagen}" \
+              -o "spdx-json=/out/${nombre}.spdx.json"
+            rm -f "$authfile"
             cosign sign --yes "$imagen"
           done
       - uses: actions/upload-artifact@v4
