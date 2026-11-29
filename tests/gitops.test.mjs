@@ -12,7 +12,7 @@ test('Argo CD sincroniza el chart y se corrige solo', (t) => {
   assert.match(application, /repoURL: https:\/\/github.com\/bermudezkenny03\/nexostock-app.git/);
   assert.match(application, /path: deploy\/helm\/nexostock/);
   assert.match(application, /- values.yaml/);
-  assert.match(application, /- values-lab.yaml/);
+  assert.doesNotMatch(application, /values-lab\.yaml/);
   assert.match(application, /namespace: nexostock/);
   assert.match(application, /prune: true/);
   assert.match(application, /selfHeal: true/);
@@ -33,10 +33,23 @@ test('Argo CD sincroniza el chart y se corrige solo', (t) => {
   assert.match(doc, /kubectl apply -k gitops\/argocd/);
   assert.match(doc, /selfHeal/);
 
-  const rendered = spawnSync('kubectl', ['kustomize', 'gitops/argocd'], { encoding: 'utf8' });
+  let rendered = spawnSync('kubectl', ['kustomize', 'gitops/argocd'], { encoding: 'utf8' });
   if (rendered.error) {
-    t.skip('kubectl no está instalado');
-    return;
+    rendered = spawnSync(
+      'docker',
+      [
+        'run',
+        '--rm',
+        '-v',
+        `${process.cwd()}:/work`,
+        '-w',
+        '/work',
+        'registry.k8s.io/kustomize/kustomize:v5.4.3',
+        'build',
+        'gitops/argocd',
+      ],
+      { encoding: 'utf8' },
+    );
   }
   assert.equal(rendered.status, 0, rendered.stderr);
   assert.match(rendered.stdout, /kind: AppProject/);

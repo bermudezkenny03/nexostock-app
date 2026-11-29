@@ -24,6 +24,10 @@ git commit -m "feat: describir el cambio realizado"
 git push -u origin feature/descripcion
 ```
 
+## Issues
+
+Cada issue describe un resultado comprobable, no una lista de tareas sueltas. El título dice el cambio y el cuerpo indica el contexto, el criterio de listo y cómo se prueba. Las ramas `feature/` y `fix/` salen de un issue. Al abrir la solicitud de cambios, enlaza ese issue.
+
 ## Integrantes
 
 El proyecto se organiza entre cinco personas. Antes de empezar cada tarea, acuerden un responsable y una persona que revise el resultado. El reparto puede cubrir autenticación y usuarios, catálogo, inventario y ventas, reportes e interfaz, e integración y documentación, según los pendientes reales.

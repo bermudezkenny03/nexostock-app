@@ -50,6 +50,14 @@ docker compose stop
 
 El frontend se ejecuta por separado según `frontend/README.md`. Cambiar solo el frontend no requiere reconstruir los servicios del backend.
 
+Prometheus y Grafana usan el mismo Compose. La contraseña de Grafana es `GRAFANA_ADMIN_PASSWORD` (en local, `local-dev-grafana-admin` si no se define):
+
+```sh
+docker compose -f docker-compose.yml -f docker-compose.observability.yml up -d
+```
+
+Prometheus queda en `http://localhost:9090` y Grafana en `http://localhost:3006`. El detalle del SLI está en [OBSERVABILIDAD.md](OBSERVABILIDAD.md).
+
 ## Cambios en un servicio
 
 Por ejemplo, después de modificar autenticación:

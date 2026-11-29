@@ -1,9 +1,0 @@
-# Claves solo para el laboratorio. No usarlas en nexostock.pro.
-secret:
-  postgresPassword: laboratorio-postgres-cambia
-  jwtSecret: laboratorio-jwt-nexostock-cambia
-  internalApiKey: laboratorio-internal-key
-  superAdminEmail: admin@nexostock.lab
-  superAdminPassword: laboratorio-admin-cambia
-  grafanaAdminPassword: laboratorio-cambia-esto
-  llmApiKey: ""
