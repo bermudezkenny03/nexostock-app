@@ -14,7 +14,7 @@ test('el frontend no publica las métricas', () => {
 });
 
 test('Prometheus calcula el SLO de disponibilidad en 99 por ciento', () => {
-  const rules = read('deploy/observability/rules.yml');
+  const rules = read('deploy/helm/nexostock/files/rules.yml');
   assert.match(rules, /nexostock_health_probe_total\{result="ok"\}/);
   assert.match(rules, /< 0\.99/);
   assert.match(rules, /slo: gateway-availability/);
@@ -24,7 +24,7 @@ test('Prometheus calcula el SLO de disponibilidad en 99 por ciento', () => {
 });
 
 test('Grafana muestra el SLI y la latencia del gateway', () => {
-  const dashboard = JSON.parse(read('deploy/observability/grafana/dashboards/nexostock.json'));
+  const dashboard = JSON.parse(read('deploy/helm/nexostock/files/nexostock.json'));
   assert.equal(dashboard.uid, 'nexostock-gateway');
   const titles = dashboard.panels.map((panel) => panel.title);
   assert.ok(titles.includes('Disponibilidad (SLI 5m)'));
@@ -36,6 +36,9 @@ test('Grafana muestra el SLI y la latencia del gateway', () => {
   assert.match(compose, /prom\/prometheus:v2\.55\.1/);
   assert.match(compose, /grafana\/grafana:11\.4\.0/);
   assert.match(compose, /retention.time=30d/);
+  assert.match(compose, /deploy\/helm\/nexostock\/files\/rules.yml/);
+  assert.match(compose, /deploy\/helm\/nexostock\/files\/nexostock.json/);
+  assert.doesNotMatch(compose, /laboratorio/);
 });
 
 test('el documento define el SLI, el SLO y la ventana', () => {

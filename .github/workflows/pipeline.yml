@@ -131,9 +131,45 @@ jobs:
         working-directory: backend
         run: npm run build
 
+  plataforma:
+    name: Plataforma
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Chart, GitOps y observabilidad
+        run: node --test tests/observabilidad.test.mjs tests/helm.test.mjs tests/gitops.test.mjs
+
+  seguridad:
+    name: Seguridad
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Escanear el repositorio
+        run: |
+          docker run --rm -v "$PWD:/work" aquasec/trivy:0.58.1 fs /work \
+            --severity CRITICAL \
+            --exit-code 1 \
+            --ignore-unfixed \
+            --skip-dirs .git
+      - name: SBOM del código
+        run: |
+          docker run --rm -v "$PWD:/work" anchore/syft:v1.18.1 dir:/work \
+            -o spdx-json=/work/sbom.spdx.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom-repositorio
+          path: sbom.spdx.json
+
   subir:
     name: Subir
-    needs: construir
+    needs: [construir, plataforma, seguridad]
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
     if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
     steps:
@@ -167,3 +203,23 @@ jobs:
           publicar api-gateway -f backend/Dockerfile.http --build-arg SERVICE=apps/api-gateway backend
           publicar insights-service -f ml/Dockerfile ml
           publicar frontend -f frontend/Dockerfile frontend
+      - uses: sigstore/cosign-installer@v3
+      - name: Escanear, inventariar y firmar imágenes
+        env:
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          mkdir -p sbom
+          for nombre in auth-service products-service inventory-service sales-service reports-service api-gateway insights-service frontend; do
+            imagen="ghcr.io/${owner}/nexostock-${nombre}:${GITHUB_SHA}"
+            docker run --rm -e TRIVY_USERNAME -e TRIVY_PASSWORD aquasec/trivy:0.58.1 image \
+              --severity CRITICAL --exit-code 1 --ignore-unfixed "$imagen"
+            docker run --rm -v "$HOME/.docker/config.json:/root/.docker/config.json:ro" -v "$PWD/sbom:/out" \
+              anchore/syft:v1.18.1 "$imagen" -o "spdx-json=/out/${nombre}.spdx.json"
+            cosign sign --yes "$imagen"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom-imagenes
+          path: sbom/

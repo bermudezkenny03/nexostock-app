@@ -34,4 +34,4 @@ No es un sistema de facturación electrónica ni se integra con sistemas contabl
 No está diseñado para la administración de múltiples sucursales.
 No incluye aplicaciones móviles nativas.
 No tiene integración con pasarelas de pago ni con plataformas externas de comercio electrónico.
-No realiza predicciones de demanda mediante el uso de inteligencia artificial.
+El pronóstico de demanda y el asesor corren en el servicio de insights. No entrenan con los datos de un negocio para responderle a otro.

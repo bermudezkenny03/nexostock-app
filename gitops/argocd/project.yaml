@@ -4,7 +4,7 @@ metadata:
   name: nexostock
   namespace: argocd
 spec:
-  description: NexoStock en el laboratorio
+  description: NexoStock
   sourceRepos:
     - https://github.com/bermudezkenny03/nexostock-app.git
   destinations:

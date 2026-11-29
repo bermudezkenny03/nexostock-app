@@ -1,7 +1,7 @@
 
 # NexoStock
 
-> Este repositorio contiene el backend, el frontend y la infraestructura de NexoStock. Consulta `ORIGEN.md` para la procedencia del código y `CONTRIBUTING.md` para el flujo de trabajo del equipo.
+> Este repositorio contiene el backend, el frontend y la infraestructura de NexoStock. Consulta `ORIGEN.md` para la procedencia del código, `CONTRIBUTING.md` para el flujo de trabajo del equipo y `docs/ENTREGABLES.md` para el mapa de la entrega.
 
 ### Sistema de gestión de inventario y ventas
 
@@ -139,6 +139,9 @@ El MVP incluirá las siguientes funcionalidades principales:
 | PostgreSQL | Sistema de gestión de bases de datos relacional. |
 | Docker | Contenerización de los servicios. |
 | Docker Compose | Orquestación local de los contenedores. |
+| Helm | Despliegue del mismo sistema en Kubernetes. |
+| Argo CD | Sincronización del chart desde git. |
+| Prometheus y Grafana | Métricas del gateway y el SLO de disponibilidad. |
 | Git | Control de versiones. |
 | GitHub | Repositorio y colaboración del equipo. |
 

@@ -7,6 +7,8 @@ dist/
 *.tsbuildinfo
 coverage/
 *.log
+sbom.spdx.json
+sbom-*.spdx.json
 ml/data/operacion/*.jsonl
 .DS_Store
 .agents/
