@@ -11,7 +11,14 @@ RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:stable-alpine AS production
 USER root
-RUN apk upgrade --no-cache nginx brotli-libs
+RUN apk del --no-cache \
+      nginx-module-geoip \
+      nginx-module-image-filter \
+      nginx-module-njs \
+      nginx-module-xslt \
+    && apk add --no-cache 'nginx>1.30.6-r1' \
+    && apk upgrade --no-cache brotli-libs \
+    && rm -f /etc/nginx/nginx.conf.apk-new
 USER nginx
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
