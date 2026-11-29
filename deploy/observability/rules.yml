@@ -1,0 +1,17 @@
+groups:
+  - name: nexostock-slo
+    rules:
+      - record: slo:gateway_availability:ratio
+        expr: |
+          sum(rate(nexostock_health_probe_total{result="ok"}[5m]))
+          /
+          clamp_min(sum(rate(nexostock_health_probe_total[5m])), 1e-9)
+      - alert: GatewayAvailabilityBelowSlo
+        expr: slo:gateway_availability:ratio < 0.99
+        for: 10m
+        labels:
+          severity: page
+          slo: gateway-availability
+        annotations:
+          summary: La disponibilidad del gateway está por debajo del 99 %.
+          description: El SLI es la proporción de sondas GET /api/health en las que todos los servicios respondieron.
