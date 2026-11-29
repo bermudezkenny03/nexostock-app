@@ -7,16 +7,18 @@ image:
 
 imagePullSecrets: []
 
-publicOrigin: https://nexostock.lab.local
+publicOrigin: https://nexostock.pro
 registrationEnabled: "true"
 jwtExpiresIn: 15m
 nodeEnv: production
 
 secret:
+  # Las claves salen del mismo entorno que producción. El chart no las guarda.
+  create: false
   postgresPassword: ""
   jwtSecret: ""
   internalApiKey: ""
-  superAdminEmail: admin@nexostock.lab
+  superAdminEmail: admin@nexostock.pro
   superAdminPassword: ""
   grafanaAdminPassword: ""
   llmApiKey: ""
@@ -33,7 +35,7 @@ postgres:
 ingress:
   enabled: false
   className: nginx
-  host: nexostock.lab.local
+  host: nexostock.pro
 
 observability:
   enabled: true

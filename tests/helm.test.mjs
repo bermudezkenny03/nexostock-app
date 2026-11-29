@@ -26,15 +26,17 @@ test('el chart nombra cada servicio y el gateway que usa nginx', () => {
   assert.match(values, /metrics_path|probePath: \/api\/health/);
   const chart = read('deploy/helm/nexostock/Chart.yaml');
   assert.match(chart, /^name: nexostock/m);
-  const lab = read('deploy/helm/nexostock/values-lab.yaml');
-  assert.match(lab, /laboratorio-internal-key/);
-  assert.doesNotMatch(lab, /local-dev-jwt-secret-not-for-production/);
+  assert.match(values, /publicOrigin: https:\/\/nexostock\.pro/);
+  assert.match(values, /create: false/);
+  assert.doesNotMatch(values, /laboratorio/);
+  assert.doesNotMatch(values, /nexostock\.lab/);
+  assert.doesNotMatch(read('gitops/argocd/application.yaml'), /values-lab\.yaml/);
   assert.match(read('deploy/helm/nexostock/files/create-databases.sh'), /auth products inventory sales/);
   assert.match(read('deploy/helm/nexostock/files/rules.yml'), /< 0\.99/);
   assert.match(read('docs/DESPLIEGUE-KUBERNETES.md'), /helm upgrade --install nexostock/);
 });
 
-test('helm template renderiza los workloads del laboratorio', (t) => {
+test('helm template renderiza los workloads de NexoStock', (t) => {
   const candidates = ['helm', 'helm.exe'];
   let binary = '';
   for (const candidate of candidates) {
@@ -61,12 +63,7 @@ test('helm template renderiza los workloads del laboratorio', (t) => {
         'template',
         'nexostock',
         '/chart',
-        '-f',
-        '/chart/values.yaml',
-        '-f',
-        '/chart/values-lab.yaml',
-        '--set',
-        'ingress.enabled=true',
+        ...chartSets('/chart/values.yaml'),
       ],
       { encoding: 'utf8' },
     );
@@ -80,18 +77,32 @@ test('helm template renderiza los workloads del laboratorio', (t) => {
       'template',
       'nexostock',
       'deploy/helm/nexostock',
-      '-f',
-      'deploy/helm/nexostock/values.yaml',
-      '-f',
-      'deploy/helm/nexostock/values-lab.yaml',
-      '--set',
-      'ingress.enabled=true',
+      ...chartSets('deploy/helm/nexostock/values.yaml'),
     ],
     { encoding: 'utf8' },
   );
   assert.equal(rendered.status, 0, rendered.stderr);
   assertRendered(rendered.stdout);
 });
+
+function chartSets(valuesFile) {
+  return [
+    '-f',
+    valuesFile,
+    '--set',
+    'ingress.enabled=true',
+    '--set',
+    'secret.create=true',
+    '--set',
+    'secret.postgresPassword=nexostock-postgres',
+    '--set',
+    'secret.jwtSecret=nexostock-jwt',
+    '--set',
+    'secret.internalApiKey=nexostock-internal-key',
+    '--set',
+    'secret.grafanaAdminPassword=nexostock-grafana',
+  ];
+}
 
 function assertRendered(manifest) {
   for (const service of services) {
@@ -103,5 +114,8 @@ function assertRendered(manifest) {
   assert.match(manifest, /nexostock-gateway\.nexostock\.svc:3000/);
   assert.match(manifest, /postgresql:\/\/nexostock:\$\(POSTGRES_PASSWORD\)@postgres:5432\/auth\?schema=auth/);
   assert.match(manifest, /prisma migrate deploy && node dist\/bootstrap.js/);
+  assert.match(manifest, /nexostock-internal-key/);
   assert.doesNotMatch(manifest, /local-dev-jwt-secret/);
+  assert.doesNotMatch(manifest, /laboratorio/);
+  assert.doesNotMatch(manifest, /nexostock\.lab/);
 }
